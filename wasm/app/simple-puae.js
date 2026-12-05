@@ -59,7 +59,7 @@ if (SIMPLE) {
   const barre = document.createElement("nav");
   barre.id = "simpleBarre"; barre.className = "simple-barre"; barre.setAttribute("aria-label", "Commandes");
   for (const [k, t] of [["simulateur", "◀ Simulateur"], ["retour", "◀ Trainer"], ["reset", "↻ Relancer"], ["pause", "⏸ Pause"], ["clavier", "⌨ Clavier"],
-    ["joy", "🕹 Joystick"], ["plein", "⛶ Plein écran"], ["eteindre", "⏹ Éteindre"]]) {
+    ["joy", "🕹 Joystick"], ["plein", "⛶ Plein écran"], ["debug", "🐞 Débogueur"], ["eteindre", "⏹ Éteindre"]]) {
     const b = document.createElement("button"); b.type = "button"; b.dataset.s = k; b.textContent = t; barre.appendChild(b);
   }
   $(".monitor").after(barre);
@@ -75,6 +75,7 @@ if (SIMPLE) {
     if (k === "clavier") return $("#kbdToggle").click();
     if (k === "joy") return document.body.classList.toggle("simple-joy");
     if (k === "plein") return $("#btnFull").click();
+    if (k === "debug") return typeof dbgBasculer === "function" && dbgBasculer();
     if (k === "eteindre") return powerOff();
   };
   for (const el of [carte, barre]) el.addEventListener("click", e => {
@@ -88,13 +89,13 @@ if (SIMPLE) {
   if (INTEGRE && window.parent !== window && window.ResizeObserver) {
     let derniere = 0;
     const mesurer = () => {
-      const bas = Math.max(...["#tube", ".monitor", "#simpleBarre", "#vkbd", ".vjoy"].map(s => $(s))
+      const bas = Math.max(...["#tube", ".monitor", "#simpleBarre", "#vkbd", ".vjoy", "#dbgPanel"].map(s => $(s))
         .filter(e => e && e.offsetParent !== null).map(e => e.getBoundingClientRect().bottom + scrollY));
       const h = Math.ceil(bas + 6);
       if (h > 50 && Math.abs(h - derniere) > 2) { derniere = h; window.parent.postMessage({ type: "68kt-taille", hauteur: h }, location.origin); }
     };
     new ResizeObserver(mesurer).observe(document.body);
-    for (const s of [".rig", "#vkbd", "#simpleBarre"]) if ($(s)) new ResizeObserver(mesurer).observe($(s));
+    for (const s of [".rig", "#vkbd", "#simpleBarre", "#dbgPanel"]) if ($(s)) new ResizeObserver(mesurer).observe($(s));
     new MutationObserver(mesurer).observe(document.body, { attributes: true, subtree: true, attributeFilter: ["hidden", "class"] });
   }
   simpleMaj(running ? "on" : "off");

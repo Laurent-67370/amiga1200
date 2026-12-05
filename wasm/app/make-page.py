@@ -908,6 +908,10 @@ rep('''  if (sessionStorage.getItem("a1200.autostart")) { sessionStorage.removeI
   else await trainerHandoff();
   trainerPret();''')
 
+# Débogueur 68000 (cœur WinUAE 6, F12) : avant le mode simple, qui ajoute son bouton à sa barre
+rep("/* Profil par disque */", (APP / "debug-puae.js").read_text(encoding="utf-8") + "\n/* Profil par disque */")
+rep("</style>", (APP / "debug-puae.css").read_text(encoding="utf-8") + "</style>")
+
 # Mode simple (?simple=1) : l'émulateur tel que l'ouvre le 68k Trainer (en dernier : il reprend l'interface entière)
 rep("/* Profil par disque */", (APP / "simple-puae.js").read_text(encoding="utf-8") + "\n/* Profil par disque */")
 rep("</style>", (APP / "simple-puae.css").read_text(encoding="utf-8") + "</style>")

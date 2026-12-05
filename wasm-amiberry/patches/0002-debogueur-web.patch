@@ -1,0 +1,154 @@
+diff --git a/src/osdep/libretro/writelog.cpp b/src/osdep/libretro/writelog.cpp
+index dd7d1b4d..ee361ff8 100644
+--- a/src/osdep/libretro/writelog.cpp
++++ b/src/osdep/libretro/writelog.cpp
+@@ -63,6 +63,65 @@ static constexpr size_t STARTUP_LOG_BUFFER_LIMIT = 1024 * 1024;
+ 
+ /* console functions for debugger */
+ 
++#ifdef __EMSCRIPTEN__
++/* Débogueur dans la page (amiga1200 web) : la console du débogueur de WinUAE passe par la page.
++   Le débogueur tourne dans le fil du processeur émulé ; console_get() y attend la commande suivante
++   (amb_dbg_cmd, appelée par la page), console_out*() remplissent un tampon que la page lit (amb_dbg_read). */
++#include <emscripten/emscripten.h>
++#include <pthread.h>
++static pthread_mutex_t webdbg_mtx = PTHREAD_MUTEX_INITIALIZER;
++static pthread_cond_t webdbg_cond = PTHREAD_COND_INITIALIZER;
++static volatile int webdbg_on, webdbg_waiting;
++static std::string webdbg_out, webdbg_cmd;
++static bool webdbg_hascmd;
++static void webdbg_put(const char *s)
++{
++	pthread_mutex_lock(&webdbg_mtx);
++	if (webdbg_out.size() < 2 * 1024 * 1024)
++		webdbg_out += s;
++	pthread_mutex_unlock(&webdbg_mtx);
++}
++extern "C" EMSCRIPTEN_KEEPALIVE void amb_dbg_attach(int on)
++{
++	pthread_mutex_lock(&webdbg_mtx);
++	webdbg_on = on;
++	if (!on)
++		webdbg_out.clear();
++	pthread_cond_broadcast(&webdbg_cond);
++	pthread_mutex_unlock(&webdbg_mtx);
++}
++/* À appeler entre deux images (verrou du frontal pris) : le processeur s'arrête à l'instruction suivante */
++extern "C" EMSCRIPTEN_KEEPALIVE void amb_dbg_break(void)
++{
++	if (webdbg_on)
++		activate_debugger();
++}
++extern "C" EMSCRIPTEN_KEEPALIVE int amb_dbg_waiting(void) { return webdbg_waiting; }
++extern "C" EMSCRIPTEN_KEEPALIVE int amb_dbg_active(void) { return debugger_active; }
++extern "C" EMSCRIPTEN_KEEPALIVE void amb_dbg_cmd(const char *line)
++{
++	pthread_mutex_lock(&webdbg_mtx);
++	webdbg_cmd = line ? line : "";
++	webdbg_hascmd = true;
++	pthread_cond_broadcast(&webdbg_cond);
++	pthread_mutex_unlock(&webdbg_mtx);
++}
++extern "C" EMSCRIPTEN_KEEPALIVE int amb_dbg_read(char *dst, int max)
++{
++	if (max <= 0)
++		return 0;
++	pthread_mutex_lock(&webdbg_mtx);
++	int n = (int)webdbg_out.size();
++	if (n > max - 1)
++		n = max - 1;
++	memcpy(dst, webdbg_out.data(), n);
++	dst[n] = 0;
++	webdbg_out.erase(0, n);
++	pthread_mutex_unlock(&webdbg_mtx);
++	return n;
++}
++#endif
++
+ 
+ bool is_console_open()
+ {
+@@ -71,6 +130,9 @@ bool is_console_open()
+ 
+ bool is_interactive_console(void)
+ {
++#ifdef __EMSCRIPTEN__
++	return webdbg_on != 0;
++#endif
+ 	return false;
+ }
+ 
+@@ -308,6 +370,10 @@ static void console_put (const TCHAR *buffer)
+ 	if (console_buffer) {
+ 		if (_tcslen (console_buffer) + _tcslen (buffer) < console_buffer_size)
+ 			_tcscat (console_buffer, buffer);
++#ifdef __EMSCRIPTEN__
++	} else if (webdbg_on) {
++		webdbg_put(buffer);
++#endif
+ 	} else if (consoleopen) {
+ 		openconsole ();
+ 		writeconsole (buffer);
+@@ -320,6 +386,22 @@ void console_out_f (const TCHAR *format,...)
+ {
+ 	va_list arg_ptr;
+ 	va_start(arg_ptr, format);
++#ifdef __EMSCRIPTEN__
++	if (webdbg_on) {
++		va_list a2;
++		va_copy(a2, arg_ptr);
++		int n = vsnprintf(nullptr, 0, format, a2);
++		va_end(a2);
++		if (n >= 0) {
++			std::string t(n + 1, 0);
++			vsnprintf(&t[0], n + 1, format, arg_ptr);
++			t.resize(n);
++			console_put(t.c_str());
++		}
++		va_end(arg_ptr);
++		return;
++	}
++#endif
+ 	vprintf(format, arg_ptr);
+ 	va_end(arg_ptr);
+ }
+@@ -371,6 +453,39 @@ TCHAR console_getch()
+ 
+ int console_get (TCHAR *out, int maxlen)
+ {
++#ifdef __EMSCRIPTEN__
++	if (webdbg_on) {
++		pthread_mutex_lock(&webdbg_mtx);
++		webdbg_waiting = 1;
++		while (webdbg_on && !webdbg_hascmd)
++			pthread_cond_wait(&webdbg_cond, &webdbg_mtx);
++		webdbg_waiting = 0;
++		/* Page détachée sans commande en attente : le débogueur se ferme (commande « x »), l'Amiga repart */
++		if (!webdbg_hascmd) {
++			pthread_mutex_unlock(&webdbg_mtx);
++			if (maxlen < 2)
++				return -1;
++			out[0] = 'x';
++			out[1] = 0;
++			return 1;
++		}
++		webdbg_hascmd = false;
++		int len = (int)webdbg_cmd.size();
++		if (len > maxlen - 1)
++			len = maxlen - 1;
++		memcpy(out, webdbg_cmd.data(), len);
++		out[len] = 0;
++		pthread_mutex_unlock(&webdbg_mtx);
++		return len;
++	}
++	/* Débogueur ouvert sans la page (point d'arrêt resté actif) : il se ferme aussitôt */
++	if (maxlen >= 2) {
++		out[0] = 'x';
++		out[1] = 0;
++		return 1;
++	}
++	return -1;
++#endif
+ 	set_console_input_mode(1);
+ 	TCHAR *res = fgets(out, maxlen, stdin);
+ 	if (res == nullptr) {

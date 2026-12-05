@@ -245,12 +245,23 @@ export class PuaeMachine {
   _lockCore() {
     const M = this.M, lock = M._fe_lock, unlock = M._fe_unlock;
     let depth = 0;
+    /* Débogueur arrêté sur une instruction (cœur WinUAE 6) : le fil de l'émulation est au milieu d'une image et garde
+       le verrou ; attendre le verrou bloquerait la page. Les réglages passent leur tour, le reste est refusé. */
+    const arrete = () => !!(M._amb_dbg_waiting && M._amb_dbg_waiting());
+    const passe = new Set(["_fe_flush", "_amb_set_framerate", "_fe_set_option", "_retro_set_controller_port_device", "_fe_midi_enable",
+      "_amb_set_floppy_sound", "_amb_set_floppy_speed"]);
     /* (reprise d'état et réinitialisation : exécutées par le fil de l'émulation lui-même, voir frontend.c) */
     for (const n of ["_fe_set_option", "_fe_drive_insert", "_fe_drive_eject", "_fe_state_size", "_fe_state_save",
       "_fe_flush", "_fe_disk_insert", "_fe_disk_eject", "_fe_disk_count", "_retro_set_controller_port_device", "_fe_midi_enable",
       "_amb_set_framerate", "_amb_set_floppy_sound", "_amb_set_floppy_speed"]) {
       const f = M[n]; if (typeof f !== "function") continue;
-      M[n] = (...a) => { if (depth++ === 0) lock(); try { return f(...a); } finally { if (--depth === 0) unlock(); } };
+      M[n] = (...a) => {
+        if (depth === 0 && (arrete() || lock() === 0)) {
+          if (passe.has(n)) return 0;
+          throw new Error("le débogueur est arrêté sur une instruction : touchez « Continuer » ou fermez-le d'abord");
+        }
+        depth++; try { return f(...a); } finally { if (--depth === 0) unlock(); }
+      };
     }
   }
   _tick(now) {
@@ -311,7 +322,21 @@ export class PuaeMachine {
     return { power: M._fe_led(LED.POWER), df0: M._fe_led(LED.DF0), df1: M._fe_led(LED.DF1), hd: M._fe_led(LED.HDONLY) };
   }
   /** Arrête la machine : boucle, son, écouteurs. Le module ne se relance pas : recharger la page pour rallumer. */
+  /** Débogueur (cœur WinUAE 6) : le referme avant ce qui demande la main au fil de l'émulation (réinitialisation,
+      reprise d'état, arrêt) ; sinon la page attendrait un fil arrêté sur une instruction. Le panneau reste relié
+      (détacher : seulement à l'arrêt). */
+  dbgLibere(detacher = false) {
+    const M = this.M;
+    if (!M || typeof M._amb_dbg_attach !== "function") return;
+    if (M._amb_dbg_waiting()) {
+      const p = M.stringToNewUTF8("x"); M._amb_dbg_cmd(p); M._free(p);
+      const t = performance.now();
+      while (M._amb_dbg_waiting() && performance.now() - t < 300) {}
+    }
+    if (detacher) M._amb_dbg_attach(0);
+  }
   stop() {
+    this.dbgLibere(true);
     this.running = false;
     if (this.threaded) this.M._fe_thread_stop();
     clearInterval(this._timer);
@@ -522,7 +547,7 @@ export class PuaeMachine {
     return !!this._call("fe_disk_insert", path);
   }
   ejectDisk() { return !!this.M._fe_disk_eject(); }
-  reset() { this.M._fe_reset(); }
+  reset() { this.dbgLibere(); this.M._fe_reset(); }
   pause(p) { this.paused = p; if (this.threaded) this.M._fe_thread_pause(p ? 1 : 0); if (this.ac) p ? this.ac.suspend() : this.ac.resume(); }
 
   saveState() {
@@ -532,6 +557,7 @@ export class PuaeMachine {
     finally { this.M._free(p); }
   }
   loadState(bytes) {
+    this.dbgLibere();
     const p = this.M._malloc(bytes.length);
     try { this.M.HEAPU8.set(bytes, p); return !!this.M._fe_state_load(p, bytes.length); }
     finally { this.M._free(p); }

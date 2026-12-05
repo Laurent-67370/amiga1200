@@ -619,6 +619,37 @@ body.is-off #btnTurbo{display:none!important}
 #scanActs .scan-left{flex:1}
 #scanActs{flex-wrap:wrap;justify-content:flex-end}
 
+/* Débogueur 68000 (F12) : sous l'écran, lisible sur téléphone */
+.dbg-panel{margin:10px auto 0;max-width:960px;width:100%;min-width:0;box-sizing:border-box;background:#0f141c;color:#d8e0ea;border:1px solid #3a4a62;border-radius:10px;
+  padding:8px;font:14px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;gap:6px}
+.dbg-panel[hidden]{display:none}
+.dbg-tete{display:flex;align-items:center;gap:10px}
+.dbg-tete b{font-size:15px}
+.dbg-etat{font-size:12px;padding:2px 8px;border-radius:10px;background:#2a3446;color:#b9c6d6}
+.dbg-etat.arrete{background:#7a3b16;color:#ffe2c8}
+.dbg-etat.marche{background:#1f4d33;color:#c9f2d8}
+.dbg-x{margin-left:auto;font:inherit;font-size:18px;line-height:1;min-width:40px;min-height:36px;border:0;border-radius:8px;background:#222c3b;color:#d8e0ea;cursor:pointer}
+.dbg-btns,.dbg-adr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.dbg-panel button{font:inherit;font-size:13px;min-height:36px;padding:6px 10px;border-radius:8px;border:1px solid #3d5476;background:#1b2636;color:#e3eaf3;cursor:pointer}
+.dbg-panel button:disabled{opacity:.45;cursor:default}
+.dbg-panel button:active:not(:disabled){background:#2f6db0}
+.dbg-btns [data-d=g],.dbg-btns [data-d=t]{font-weight:600}
+.dbg-adr label{display:flex;align-items:center;gap:6px;font-size:13px}
+.dbg-panel input{font:13px/1.2 ui-monospace,"SF Mono",Menlo,Consolas,monospace;min-height:34px;padding:4px 8px;border-radius:8px;border:1px solid #3d5476;background:#0a0e14;color:#e8eef6;box-sizing:border-box}
+#dbgAdr{width:10em}
+.dbg-out{margin:0;min-width:0;max-width:100%;box-sizing:border-box;height:min(42vh,420px);overflow:auto;background:#05080c;border:1px solid #263246;border-radius:8px;padding:6px 8px;
+  font:12px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;white-space:pre;color:#cfe3d0;-webkit-text-size-adjust:100%}
+.dbg-out .dbg-cmd{color:#f0c674}
+.dbg-out .dbg-note{color:#9fc3ee;white-space:pre-wrap}
+.dbg-form{display:flex;gap:6px}
+.dbg-form input{flex:1;min-width:0}
+@media (max-width:600px){
+  .dbg-panel button{padding:6px 8px;font-size:12.5px}
+  .dbg-out{font-size:11px;height:38vh}
+}
+/* Dans la page du Trainer : le panneau prend toute la largeur sous les boutons */
+body.mode-integre .dbg-panel{margin:6px 0 0;max-width:none}
+
 /* Mode simple (?simple=1, 68k Trainer) : l'écran de l'Amiga et quelques gros boutons, rien d'autre */
 .simple-carte,.simple-barre{display:none}
 body.mode-simple .wedge,body.mode-simple .toolbar,body.mode-simple .drives,body.mode-simple .keys,
@@ -884,7 +915,7 @@ body.mode-integre .bezel{padding:8px!important}
     Vos fichiers restent dans ce navigateur (stockage local) et ne sont envoyés nulle part.
     <br>Aussi en application, sur le même cœur : <a href="https://github.com/laurent-67370/amiga1200-android/releases/tag/dev" rel="noopener" target="_blank">Android</a> et <a href="https://github.com/laurent-67370/amiga1200-mac/releases/tag/dev" rel="noopener" target="_blank">Mac</a> (avec JIT), <a href="https://github.com/laurent-67370/amiga1200-pc/releases/tag/dev" rel="noopener" target="_blank">Windows et Linux</a>.
     <br><a href="sae/">Ancienne version (cœur SAE)</a>, conservée pour comparer : elle partage la même Bibliothèque.
-    <br><b>Version du site : 14/11/2026 13:39 (12e5501)</b> (heure de Paris).
+    <br><b>Version du site : 05/12/2026 14:35 (cbcd8dc)</b> (heure de Paris).
   </p>
 </main>
 
@@ -5887,7 +5918,7 @@ $("#btnHelp").onclick = () => abOpen("about");
 { const _s = onStopped; onStopped = (...x) => { _s(...x); abOpen("play"); }; }
 { const _p = setPowerUi; setPowerUi = st => { _p(st); if (ab.el && ab.open) abState(); }; }
 window.addEventListener("keydown", e => {
-  if (e.code !== "F12" || e.repeat) return;
+  if (e.code !== "F12" || e.repeat || e.shiftKey) return; /* Maj+F12 : débogueur */
   e.preventDefault(); e.stopPropagation();
   ab.open ? abClose() : abOpen();
 }, true);
@@ -6040,7 +6071,7 @@ let uxDrivesRefresh = () => {};
   if (body && !body.querySelector(".ux-keys")) {
     const k = s => '<span class="kbd">' + s + "</span>";
     const sec = document.createElement("div"); sec.className = "ux-keys";
-    sec.innerHTML = '<p class="hint" id="siteVersion">Version du site : 14/11/2026 13:39 (12e5501) (heure de Paris). Après une mise à jour, rechargez la page : ce numéro doit changer.</p>' + "<h3>Où trouver quoi</h3><p><b>Machine</b> : allumer, réinitialiser, pause, <b>Turbo</b> (chargements accélérés, sans le son). <b>Jeux et fichiers</b> : la Bibliothèque (disquettes, disques durs, jeux WHDLoad, CD, Kickstart) et les Sauvegardes d'état. <b>Écran et son</b> : plein écran, capture, son. <b>Configuration</b> : tous les réglages de l'émulateur, rangés comme dans Amiberry ; un réglage se retrouve avec la recherche en haut à gauche. Sous la barre, les lecteurs : <b>Insérer</b> et <b>Éjecter</b> une disquette, <b>Brancher</b> et <b>Débrancher</b> un disque dur.</p>"
+    sec.innerHTML = '<p class="hint" id="siteVersion">Version du site : 05/12/2026 14:35 (cbcd8dc) (heure de Paris). Après une mise à jour, rechargez la page : ce numéro doit changer.</p>' + "<h3>Où trouver quoi</h3><p><b>Machine</b> : allumer, réinitialiser, pause, <b>Turbo</b> (chargements accélérés, sans le son). <b>Jeux et fichiers</b> : la Bibliothèque (disquettes, disques durs, jeux WHDLoad, CD, Kickstart) et les Sauvegardes d'état. <b>Écran et son</b> : plein écran, capture, son. <b>Configuration</b> : tous les réglages de l'émulateur, rangés comme dans Amiberry ; un réglage se retrouve avec la recherche en haut à gauche. Sous la barre, les lecteurs : <b>Insérer</b> et <b>Éjecter</b> une disquette, <b>Brancher</b> et <b>Débrancher</b> un disque dur.</p>"
       + "<h3>Quatre lecteurs de disquettes</h3><p>DF0: (interne) et trois lecteurs externes, DF1: à DF3: (DF2: et DF3: se déplient sous les lecteurs). Pour un jeu sur plusieurs disquettes, choisissez-les ou glissez-les <b>ensemble</b> (Insérer…, Ouvrir un fichier…, ou une archive .zip) : Disk 1 va dans DF0:, Disk 2 dans DF1:, etc., dans l'ordre des noms. DF2: et DF3: existent dès qu'une disquette y est placée à l'allumage ; sinon l'Amiga n'a que deux lecteurs, ce que certains jeux préfèrent. Les jeux qui savent lire plusieurs lecteurs ne demandent alors plus de changer de disquette. Les disquettes d'un même jeu (« Disk 1 », « Disk 2 »…) n'ont qu'une vignette à l'accueil, qui démarre sur la première ; pendant la partie, le bouton <b>Disquette suivante</b> (sous l'écran, et dans la barre du plein écran) met la suivante dans DF0:.</p>"
       + "<h3>Raccourcis clavier</h3><p>" + k("F12") + " ouvre ou ferme la Configuration (l'Amiga se met en pause). "
       + k("Ctrl") + "+" + k("Maj") + "+" + k("S") + " sauvegarde la partie dans l'emplacement 1, " + k("Ctrl") + "+" + k("Maj") + "+" + k("R") + " la reprend. " + k("Ctrl") + "+" + k("Maj") + "+" + k("→") + " active ou arrête le Turbo. "
@@ -7123,6 +7154,177 @@ function trainerPret() {
 
 
 /* =========================================================
+   Débogueur 68000 (cœur WinUAE 6) : bouton « Débogueur » ou Maj+F12 (comme dans WinUAE).
+   C'est le débogueur de WinUAE, relié à la page (wasm-amiberry/patches/0002-debogueur-web.patch) : l'Amiga s'arrête
+   sur une instruction, on lit les registres, le code désassemblé, la mémoire, les puces et la liste Copper, on avance
+   d'une instruction, on pose des points d'arrêt. Les boutons envoient les commandes de WinUAE ; la ligne du bas
+   accepte toutes les autres (h pour l'aide). Le fil de l'émulation attend la commande suivante : la page, elle,
+   reste libre.
+   ========================================================= */
+const DBG = { ouvert: false, file: [], hist: [], hi: -1, timer: 0, buf: 0, attache: false, detacher: 0 };
+function dbgDispo() {
+  return !!(running && machine && machine.threaded && machine.M && typeof machine.M._amb_dbg_attach === "function");
+}
+function dbgArrete() { return !!(DBG.attache && machine && machine.M && machine.M._amb_dbg_waiting()); }
+function dbgEcrire(t, cls) {
+  const o = $("#dbgOut");
+  if (cls) { const s = document.createElement("span"); s.className = cls; s.textContent = t; o.appendChild(s); }
+  else o.appendChild(document.createTextNode(t));
+  /* Tampon borné : on garde la fin */
+  while (o.textContent.length > 200000 && o.firstChild) o.removeChild(o.firstChild);
+  o.scrollTop = o.scrollHeight;
+}
+function dbgEnvoyer(cmd) {
+  const M = machine.M, p = M.stringToNewUTF8(cmd);
+  try { M._amb_dbg_cmd(p); } finally { M._free(p); }
+}
+/* L'Amiga s'arrête à l'instruction suivante (pris entre deux images, verrou du frontal) */
+function dbgArreter() {
+  if (!dbgDispo() || dbgArrete()) return;
+  if (paused) $("#btnPause").click();
+  const M = machine.M;
+  if (!M._fe_lock()) return; /* déjà arrêté */
+  try { M._amb_dbg_break(); } finally { M._fe_unlock(); }
+}
+/* Commande : envoyée tout de suite si l'Amiga est arrêté, sinon après l'arrêt */
+function dbgCommande(cmd, echo = true) {
+  if (!dbgDispo()) return;
+  cmd = String(cmd || "").trim();
+  if (!cmd) return;
+  if (/^q\b/i.test(cmd)) { dbgEcrire("« q » (quitter l'émulateur) n'est pas disponible ici : fermez le panneau pour reprendre.\n", "dbg-note"); return; }
+  if (echo) dbgEcrire("> " + cmd + "\n", "dbg-cmd");
+  if (dbgArrete()) dbgEnvoyer(cmd);
+  else { DBG.file.push(cmd); dbgArreter(); }
+}
+function dbgLire() {
+  if (!dbgDispo()) { if (DBG.detacher) dbgDetacher(); dbgEtat(); return; }
+  const M = machine.M;
+  /* Fermeture : points d'arrêt retirés (« fd »), débogueur fermé (« x »), puis la page se détache */
+  if (DBG.detacher) {
+    if (!DBG.file.length && !dbgArrete()) return dbgDetacher();
+    if (performance.now() - DBG.detacher > 3000) { machine.dbgLibere(true); return dbgDetacher(); }
+  }
+  if (!DBG.buf) DBG.buf = M._malloc(65536);
+  for (let i = 0; i < 8; i++) {
+    const n = M._amb_dbg_read(DBG.buf, 65536);
+    if (!n) break;
+    dbgEcrire(M.UTF8ToString(DBG.buf, n).replace(/\r/g, "").replace(/\n?>$/, "\n"));
+  }
+  if (dbgArrete() && DBG.file.length) dbgEnvoyer(DBG.file.shift());
+  if (DBG.ouvert) dbgEtat();
+}
+function dbgDetacher() {
+  clearInterval(DBG.timer); DBG.timer = 0; DBG.detacher = 0; DBG.file = [];
+  if (machine && machine.M && typeof machine.M._amb_dbg_attach === "function") machine.M._amb_dbg_attach(0);
+  DBG.attache = false;
+}
+function dbgEtat() {
+  const e = $("#dbgEtat"); if (!e) return;
+  const dispo = dbgDispo(), arr = dispo && dbgArrete();
+  e.textContent = !running ? "Amiga éteint" : !dispo ? "cœur WinUAE 6 nécessaire" : arr ? "arrêté" : "en marche";
+  e.className = "dbg-etat " + (arr ? "arrete" : dispo ? "marche" : "indispo");
+  for (const b of $$("#dbgPanel [data-d]")) if (b.dataset.d !== "fermer" && b.dataset.d !== "effacer") b.disabled = !dispo;
+  $("#dbgCmd").disabled = !dispo;
+  if (arr) $("#statFps").textContent = "débogueur";
+}
+function dbgOuvrir() {
+  if (DBG.ouvert) return;
+  DBG.ouvert = true;
+  $("#dbgPanel").hidden = false;
+  document.body.classList.add("dbg-ouvert");
+  DBG.detacher = 0; DBG.file = [];
+  if (dbgDispo()) {
+    machine.M._amb_dbg_attach(1); DBG.attache = true;
+    if (!$("#dbgOut").textContent) dbgEcrire("Débogueur 68000 de WinUAE. « Arrêter » met l'Amiga en pause sur une instruction ; « Pas » exécute une instruction ; « Continuer » repart jusqu'au prochain point d'arrêt. Adresses en hexadécimal (ex. 40000, ou pc). Aide complète : h.\n", "dbg-note");
+    dbgArreter();
+  } else if (running) dbgEcrire(E.core !== "winuae6" ? "Le débogueur demande le cœur WinUAE 6 (Configuration → Processeur et FPU), puis rallumer l'Amiga.\n" : "Le débogueur n'est pas disponible dans ce navigateur.\n", "dbg-note");
+  clearInterval(DBG.timer); DBG.timer = setInterval(dbgLire, 60);
+  dbgEtat();
+}
+function dbgFermer() {
+  if (!DBG.ouvert) return;
+  DBG.ouvert = false; DBG.file = [];
+  $("#dbgPanel").hidden = true;
+  document.body.classList.remove("dbg-ouvert");
+  if (machine) machine.inputBlocked = false;
+  if (!DBG.attache || !dbgDispo()) return dbgDetacher();
+  /* Points d'arrêt retirés et débogueur fermé, puis l'Amiga repart (voir dbgLire) */
+  DBG.file = ["fd", "x"]; DBG.detacher = performance.now();
+  if (!dbgArrete()) dbgArreter();
+}
+function dbgBasculer() { DBG.ouvert ? dbgFermer() : dbgOuvrir(); }
+{
+  const p = document.createElement("section");
+  p.id = "dbgPanel"; p.className = "dbg-panel"; p.hidden = true;
+  p.setAttribute("aria-label", "Débogueur 68000");
+  p.innerHTML =
+    '<header class="dbg-tete"><b>Débogueur 68000</b><span id="dbgEtat" class="dbg-etat"></span>' +
+    '<button type="button" data-d="fermer" class="dbg-x" aria-label="Fermer le débogueur" title="Fermer (Maj+F12)">✕</button></header>' +
+    '<div class="dbg-btns">' +
+    '<button type="button" data-d="arreter" title="Arrêter l\'Amiga sur l\'instruction en cours">⏸ Arrêter</button>' +
+    '<button type="button" data-d="g" title="Reprendre jusqu\'au prochain point d\'arrêt (g)">▶ Continuer</button>' +
+    '<button type="button" data-d="t" title="Exécuter une instruction (t)">Pas</button>' +
+    '<button type="button" data-d="z" title="Exécuter une instruction, un sous-programme (JSR, BSR) d\'un coup (z)">Pas par-dessus</button>' +
+    '<button type="button" data-d="r" title="Registres du 68000 (r)">Registres</button>' +
+    '<button type="button" data-d="d" title="Code désassemblé, à l\'adresse indiquée ou au PC (d)">Code</button>' +
+    '<button type="button" data-d="m" title="Mémoire, à l\'adresse indiquée (m)">Mémoire</button>' +
+    '<button type="button" data-d="c" title="Puces : CIA, lecteurs, registres des puces (c)">Puces</button>' +
+    '<button type="button" data-d="o" title="Liste Copper en cours (o)">Copper</button>' +
+    '<button type="button" data-d="h" title="Toutes les commandes du débogueur de WinUAE (h)">Aide</button></div>' +
+    '<div class="dbg-adr"><label>Adresse <input id="dbgAdr" placeholder="ex. 40000" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text"></label>' +
+    '<button type="button" data-d="f" title="Poser ou retirer un point d\'arrêt à l\'adresse (f) ; sans adresse : la liste">Point d\'arrêt</button>' +
+    '<button type="button" data-d="effacer" title="Vider la fenêtre">Effacer</button></div>' +
+    '<pre id="dbgOut" class="dbg-out" tabindex="0" aria-live="polite"></pre>' +
+    '<form id="dbgForm" class="dbg-form"><input id="dbgCmd" placeholder="Commande (h pour l\'aide)" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">' +
+    '<button type="submit">Envoyer</button></form>';
+  ($(".rig") || document.body).appendChild(p);
+  p.addEventListener("click", e => {
+    const b = e.target.closest("[data-d]"); if (!b) return;
+    const k = b.dataset.d, adr = $("#dbgAdr").value.trim();
+    if (k === "fermer") return dbgFermer();
+    if (k === "effacer") { $("#dbgOut").textContent = ""; return; }
+    if (k === "arreter") return dbgArreter();
+    if (k === "d" || k === "m") return dbgCommande(adr ? k + " " + adr : k);
+    if (k === "f") return dbgCommande(adr ? "f " + adr : "fl"); /* sans adresse : la liste (« f » seul ferait repartir l'Amiga) */
+    dbgCommande(k);
+  });
+  $("#dbgForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const c = $("#dbgCmd").value; if (!c.trim()) return;
+    DBG.hist.push(c); DBG.hi = DBG.hist.length; $("#dbgCmd").value = "";
+    dbgCommande(c);
+  });
+  $("#dbgCmd").addEventListener("keydown", e => {
+    if (e.key === "ArrowUp" && DBG.hist.length) { DBG.hi = Math.max(0, DBG.hi - 1); e.target.value = DBG.hist[DBG.hi]; e.preventDefault(); }
+    else if (e.key === "ArrowDown" && DBG.hist.length) { DBG.hi = Math.min(DBG.hist.length, DBG.hi + 1); e.target.value = DBG.hist[DBG.hi] || ""; e.preventDefault(); }
+  });
+  /* Ce qu'on tape dans le panneau ne part pas vers l'Amiga */
+  p.addEventListener("focusin", () => { if (machine) machine.inputBlocked = true; });
+  p.addEventListener("focusout", () => { if (machine) machine.inputBlocked = false; });
+  /* Bouton dans la barre d'outils, groupe Machine (après « Pause ») */
+  const shot = $("#btnPause");
+  if (shot) {
+    const b = document.createElement("button");
+    b.className = "gad"; b.id = "btnDbg"; b.disabled = true; b.title = "Débogueur 68000 (Maj+F12)";
+    b.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="8" cy="9.5" rx="3.6" ry="4.5"/><path d="M8 5v9M4.4 9.5H1.5M14.5 9.5h-2.9M5 5.5 3 3.5M11 5.5l2-2M4.6 12.5 2.5 14M11.4 12.5l2.1 1.5M6 3.2a2 2 0 0 1 4 0"/></svg>Débogueur';
+    b.onclick = dbgBasculer;
+    shot.after(b);
+  }
+  window.addEventListener("keydown", e => {
+    /* Maj+F12 comme dans WinUAE (F12 seul ouvre la configuration) */
+    if (e.key === "F12" && e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey && running) { e.preventDefault(); e.stopImmediatePropagation(); dbgBasculer(); }
+  }, true);
+  /* Allumage, extinction : le bouton suit l'état de l'Amiga ; éteint, le panneau se ferme */
+  const avant = setPowerUi;
+  setPowerUi = st => {
+    avant(st);
+    const b = $("#btnDbg"); if (b) b.disabled = st !== "on";
+    if (st === "off" && DBG.ouvert) dbgFermer();
+  };
+}
+
+
+/* =========================================================
    Mode simple (?simple=1) : l'émulateur tel que l'ouvre le 68k Trainer, sans réglages à faire.
    Éteint : une carte (Amiga 500 ou 1200, Kickstart, Allumer). En marche : l'écran de l'Amiga en grand et une barre
    de quelques gros boutons (Trainer, Relancer, Pause, Clavier, Joystick, Plein écran, Éteindre). Le reste
@@ -7182,7 +7384,7 @@ if (SIMPLE) {
   const barre = document.createElement("nav");
   barre.id = "simpleBarre"; barre.className = "simple-barre"; barre.setAttribute("aria-label", "Commandes");
   for (const [k, t] of [["simulateur", "◀ Simulateur"], ["retour", "◀ Trainer"], ["reset", "↻ Relancer"], ["pause", "⏸ Pause"], ["clavier", "⌨ Clavier"],
-    ["joy", "🕹 Joystick"], ["plein", "⛶ Plein écran"], ["eteindre", "⏹ Éteindre"]]) {
+    ["joy", "🕹 Joystick"], ["plein", "⛶ Plein écran"], ["debug", "🐞 Débogueur"], ["eteindre", "⏹ Éteindre"]]) {
     const b = document.createElement("button"); b.type = "button"; b.dataset.s = k; b.textContent = t; barre.appendChild(b);
   }
   $(".monitor").after(barre);
@@ -7198,6 +7400,7 @@ if (SIMPLE) {
     if (k === "clavier") return $("#kbdToggle").click();
     if (k === "joy") return document.body.classList.toggle("simple-joy");
     if (k === "plein") return $("#btnFull").click();
+    if (k === "debug") return typeof dbgBasculer === "function" && dbgBasculer();
     if (k === "eteindre") return powerOff();
   };
   for (const el of [carte, barre]) el.addEventListener("click", e => {
@@ -7211,13 +7414,13 @@ if (SIMPLE) {
   if (INTEGRE && window.parent !== window && window.ResizeObserver) {
     let derniere = 0;
     const mesurer = () => {
-      const bas = Math.max(...["#tube", ".monitor", "#simpleBarre", "#vkbd", ".vjoy"].map(s => $(s))
+      const bas = Math.max(...["#tube", ".monitor", "#simpleBarre", "#vkbd", ".vjoy", "#dbgPanel"].map(s => $(s))
         .filter(e => e && e.offsetParent !== null).map(e => e.getBoundingClientRect().bottom + scrollY));
       const h = Math.ceil(bas + 6);
       if (h > 50 && Math.abs(h - derniere) > 2) { derniere = h; window.parent.postMessage({ type: "68kt-taille", hauteur: h }, location.origin); }
     };
     new ResizeObserver(mesurer).observe(document.body);
-    for (const s of [".rig", "#vkbd", "#simpleBarre"]) if ($(s)) new ResizeObserver(mesurer).observe($(s));
+    for (const s of [".rig", "#vkbd", "#simpleBarre", "#dbgPanel"]) if ($(s)) new ResizeObserver(mesurer).observe($(s));
     new MutationObserver(mesurer).observe(document.body, { attributes: true, subtree: true, attributeFilter: ["hidden", "class"] });
   }
   simpleMaj(running ? "on" : "off");

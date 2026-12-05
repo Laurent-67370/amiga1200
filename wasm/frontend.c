@@ -370,9 +370,17 @@ static void emu_frame(void) {
 /* Commande de la page exécutée par le fil de l'émulation entre deux images ; la page attend le résultat en traitant
    les accès aux fichiers que le cœur lui relaie */
 static volatile int cmd_code, cmd_res; static const void *cmd_p; static unsigned cmd_n;
+/* Débogueur de WinUAE (wasm-amiberry/patches/0002) : arrêté sur une instruction, le fil de l'émulation est au milieu
+   d'une image et garde le verrou ; la page ne doit pas l'attendre. Absent du cœur PUAE (symbole faible, nul). */
+extern int amb_dbg_waiting(void) __attribute__((weak));
+static int dbg_stopped(void) { return amb_dbg_waiting && amb_dbg_waiting(); }
 static int emu_cmd(int code, const void *p, unsigned n) {
   cmd_p = p; cmd_n = n; __atomic_store_n(&cmd_code, code, __ATOMIC_RELEASE);
-  while (__atomic_load_n(&cmd_code, __ATOMIC_ACQUIRE)) emscripten_main_thread_process_queued_calls();
+  while (__atomic_load_n(&cmd_code, __ATOMIC_ACQUIRE)) {
+    int c = code;
+    if (dbg_stopped() && __atomic_compare_exchange_n(&cmd_code, &c, 0, 0, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) return 0;
+    emscripten_main_thread_process_queued_calls();
+  }
   return cmd_res;
 }
 static void cmd_run(void) {
@@ -421,5 +429,13 @@ API void fe_thread_stop(void) { emu_stop = 1; }
 /* Images calculées et temps passé (µs) depuis le dernier appel */
 API unsigned fe_thread_frames(void) { return __atomic_exchange_n(&emu_frames, 0, __ATOMIC_RELAXED); }
 API double fe_thread_busy(void) { double b = emu_busy_us; emu_busy_us = 0; return b; }
-API void fe_lock(void) { emu_want = 1; pthread_mutex_lock(&emu_mtx); }
+/* 1 : verrou pris ; 0 : refusé, le débogueur est arrêté sur une instruction (le fil ne rendra pas le verrou) */
+API int fe_lock(void) {
+  emu_want = 1;
+  while (pthread_mutex_trylock(&emu_mtx)) {
+    if (dbg_stopped()) { emu_want = 0; return 0; }
+    emscripten_main_thread_process_queued_calls();
+  }
+  return 1;
+}
 API void fe_unlock(void) { pthread_mutex_unlock(&emu_mtx); emu_want = 0; }

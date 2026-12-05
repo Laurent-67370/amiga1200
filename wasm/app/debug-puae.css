@@ -1,0 +1,31 @@
+
+/* Débogueur 68000 (F12) : sous l'écran, lisible sur téléphone */
+.dbg-panel{margin:10px auto 0;max-width:960px;width:100%;min-width:0;box-sizing:border-box;background:#0f141c;color:#d8e0ea;border:1px solid #3a4a62;border-radius:10px;
+  padding:8px;font:14px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;gap:6px}
+.dbg-panel[hidden]{display:none}
+.dbg-tete{display:flex;align-items:center;gap:10px}
+.dbg-tete b{font-size:15px}
+.dbg-etat{font-size:12px;padding:2px 8px;border-radius:10px;background:#2a3446;color:#b9c6d6}
+.dbg-etat.arrete{background:#7a3b16;color:#ffe2c8}
+.dbg-etat.marche{background:#1f4d33;color:#c9f2d8}
+.dbg-x{margin-left:auto;font:inherit;font-size:18px;line-height:1;min-width:40px;min-height:36px;border:0;border-radius:8px;background:#222c3b;color:#d8e0ea;cursor:pointer}
+.dbg-btns,.dbg-adr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.dbg-panel button{font:inherit;font-size:13px;min-height:36px;padding:6px 10px;border-radius:8px;border:1px solid #3d5476;background:#1b2636;color:#e3eaf3;cursor:pointer}
+.dbg-panel button:disabled{opacity:.45;cursor:default}
+.dbg-panel button:active:not(:disabled){background:#2f6db0}
+.dbg-btns [data-d=g],.dbg-btns [data-d=t]{font-weight:600}
+.dbg-adr label{display:flex;align-items:center;gap:6px;font-size:13px}
+.dbg-panel input{font:13px/1.2 ui-monospace,"SF Mono",Menlo,Consolas,monospace;min-height:34px;padding:4px 8px;border-radius:8px;border:1px solid #3d5476;background:#0a0e14;color:#e8eef6;box-sizing:border-box}
+#dbgAdr{width:10em}
+.dbg-out{margin:0;min-width:0;max-width:100%;box-sizing:border-box;height:min(42vh,420px);overflow:auto;background:#05080c;border:1px solid #263246;border-radius:8px;padding:6px 8px;
+  font:12px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;white-space:pre;color:#cfe3d0;-webkit-text-size-adjust:100%}
+.dbg-out .dbg-cmd{color:#f0c674}
+.dbg-out .dbg-note{color:#9fc3ee;white-space:pre-wrap}
+.dbg-form{display:flex;gap:6px}
+.dbg-form input{flex:1;min-width:0}
+@media (max-width:600px){
+  .dbg-panel button{padding:6px 8px;font-size:12.5px}
+  .dbg-out{font-size:11px;height:38vh}
+}
+/* Dans la page du Trainer : le panneau prend toute la largeur sous les boutons */
+body.mode-integre .dbg-panel{margin:6px 0 0;max-width:none}

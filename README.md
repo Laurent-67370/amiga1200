@@ -130,6 +130,19 @@ La Bibliothèque est propre à chaque navigateur : importez votre Kickstart et v
   bouton *Quitter le plein écran* ou le geste retour
 - Clavier A1200 à l'écran (AZERTY ou QWERTY), souris tactile, joystick tactile, manette USB, touches Amiga
 
+### Débogueur 68000
+
+Bouton **Débogueur** de la barre d'outils, **Maj+F12** comme dans WinUAE (ou 🐞 dans le mode simple du 68k Trainer), avec le cœur
+WinUAE 6. C'est le débogueur de WinUAE, affiché sous l'écran :
+
+- **Arrêter** met l'Amiga en pause sur une instruction ; **Pas** exécute une instruction, **Pas par-dessus** un
+  sous-programme (JSR, BSR) d'un coup ; **Continuer** repart jusqu'au prochain point d'arrêt.
+- **Registres** (D0-D7, A0-A7, PC, SR), **Code** désassemblé et **Mémoire** à une adresse, **Puces** (CIA, registres
+  des puces), liste **Copper** ; **Point d'arrêt** à une adresse.
+- La ligne du bas accepte toutes les commandes du débogueur de WinUAE (`h` pour la liste) : points d'arrêt sur la
+  mémoire (`w`), recherche, saut jusqu'à un RTS (`fi`)… Adresses en hexadécimal (`40000`, ou `pc`).
+- Fermer le panneau (ou Maj+F12) referme le débogueur et l'Amiga repart ; réinitialiser ou éteindre le referme aussi.
+
 ## Jeux WHDLoad
 
 **En un geste** : ouvrez l'archive `.lha` du jeu (**Ouvrir un fichier…** sur l'accueil, ou glissez-la sur la page).

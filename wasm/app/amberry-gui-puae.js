@@ -248,7 +248,7 @@ $("#btnHelp").onclick = () => abOpen("about");
 { const _s = onStopped; onStopped = (...x) => { _s(...x); abOpen("play"); }; }
 { const _p = setPowerUi; setPowerUi = st => { _p(st); if (ab.el && ab.open) abState(); }; }
 window.addEventListener("keydown", e => {
-  if (e.code !== "F12" || e.repeat) return;
+  if (e.code !== "F12" || e.repeat || e.shiftKey) return; /* Maj+F12 : débogueur */
   e.preventDefault(); e.stopPropagation();
   ab.open ? abClose() : abOpen();
 }, true);

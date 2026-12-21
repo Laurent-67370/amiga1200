@@ -935,7 +935,7 @@ rep("</style>", """.ks{display:flex;flex-direction:column;gap:8px}
 .ks-table input[type=number]{width:4.5em}
 .ks-btns{display:flex;flex-wrap:wrap;gap:6px}
 .ks-log{margin:0;padding-left:20px;font-size:13px}
-.ks-help{font-size:13px}
+.ks-help{font-size:13px}\n.ks-ecran{font-size:13px}\n.ks-ecran label,.ks-name{display:flex;gap:6px;align-items:center;margin:3px 0}\n.ks-ecran input,.ks-name input{flex:1;min-width:0;max-width:22em}
 .ks-help ul{padding-left:20px;margin:6px 0}
 </style>""")
 rep("</style>", """.preset-box{display:flex;flex-wrap:wrap;gap:8px}

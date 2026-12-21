@@ -168,6 +168,12 @@ qu'elle quitte le navigateur.
 - **Enregistrer** (somme de contrôle recalculée, nouvelle ROM dans la Bibliothèque), **Enregistrer et démarrer**,
   **exporter** en `.rom` ou en deux moitiés 16 bits pour graver les EPROM d'un A1200 / A4000.
 
+- **Retirer** un module désactivé libère sa place pour d'autres modules.
+- **Écran de démarrage personnel** : un module de 830 octets (source : `wasm/app/kickstart/ecran-demarrage.s`, à
+  modifier et assembler dans le 68k Trainer) affiche quatre lignes de texte au choix sur un dégradé Copper pendant
+  4 secondes, juste avant « insérez une disquette » (bouton gauche : passer).
+- **Nom de ma ROM** : par exemple « Kickstart 3.2 bis » à partir de son Kickstart 3.1.
+
 Une ROM Kickstart modifiée reste pour l'usage personnel : le Kickstart d'origine appartient à ses ayants droit.
 
 ## Jeux WHDLoad

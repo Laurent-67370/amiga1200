@@ -295,6 +295,10 @@ body:not(.is-touch) .vj-opts{display:none}
 .tube > #vkbd{position:absolute;left:0;right:0;bottom:0;z-index:7;margin:0;opacity:.94}
 .tube:fullscreen .fs-exit,.tube:-webkit-full-screen .fs-exit{display:flex}
 .fs-exit.hide,.fs-bar.hide{opacity:0;pointer-events:none}
+/* Boutons masqués : un petit rond discret en haut à droite les rappelle */
+.fs-handle{display:none;position:absolute;top:6px;right:6px;z-index:6;width:30px;height:30px;padding:0;border-radius:50%;
+  background:rgba(20,24,30,.35);border:1px solid rgba(255,255,255,.3);cursor:pointer;opacity:.45}
+.tube.fs-pinned:fullscreen .fs-handle,.tube.fs-pinned:-webkit-full-screen .fs-handle{display:block}
 .tube.fs-fill:fullscreen canvas,.tube.fs-fill:-webkit-full-screen canvas{object-fit:fill}
 /* Téléphone en paysage : l'écran de l'Amiga tient en entier dans la hauteur, sans défiler */
 @media (orientation:landscape) and (max-height:560px){.monitor{padding:6px 10px 4px}.bezel{padding:6px}
@@ -755,7 +759,9 @@ body.mode-integre .bezel{padding:8px!important}
           <button class="fsb" data-tap="Escape" type="button">Échap</button>
           <button class="fsb" data-tap="F1" type="button">F1</button>
           <button class="fsb" data-tap="F2" type="button">F2</button>
+          <button class="fsb" id="fsHide" type="button" title="Cacher les boutons : ils ne reviennent plus quand on touche l'écran. Le petit rond en haut à droite les rappelle.">Masquer</button>
         </div>
+        <button class="fs-handle" id="fsHandle" type="button" aria-label="Afficher les boutons du plein écran"></button>
         <div class="vjoy" id="vjoy" hidden>
           <div class="vjoy-stick" id="vjoyStick" aria-label="Manche du joystick"><div class="vjoy-knob" id="vjoyKnob"></div></div>
           <div class="vjoy-fire"><button type="button" data-fire="3" class="vf3" aria-label="Play (manette CD32)">▶</button><button type="button" data-fire="8" class="vf2" aria-label="Deuxième bouton">2</button><button type="button" data-fire="0" class="vf1">FEU</button></div>
@@ -938,7 +944,7 @@ body.mode-integre .bezel{padding:8px!important}
     Vos fichiers restent dans ce navigateur (stockage local) et ne sont envoyés nulle part.
     <br>Aussi en application, sur le même cœur : <a href="https://github.com/laurent-67370/amiga1200-android/releases/tag/dev" rel="noopener" target="_blank">Android</a> et <a href="https://github.com/laurent-67370/amiga1200-mac/releases/tag/dev" rel="noopener" target="_blank">Mac</a> (avec JIT), <a href="https://github.com/laurent-67370/amiga1200-pc/releases/tag/dev" rel="noopener" target="_blank">Windows et Linux</a>.
     <br><a href="sae/">Ancienne version (cœur SAE)</a>, conservée pour comparer : elle partage la même Bibliothèque.
-    <br><b>Version du site : 21/12/2026 13:42 (2e07399)</b> (heure de Paris).
+    <br><b>Version du site : 21/12/2026 19:28 (5417336)</b> (heure de Paris).
   </p>
 </main>
 
@@ -1241,7 +1247,7 @@ body.mode-integre .bezel{padding:8px!important}
       <p>Le clavier suit la position des touches : choisissez le keymap <i>f</i> (français) dans les Préférences Input du Workbench. Cliquez dans l'écran pour capturer la souris, <span class="kbd">Échap</span> pour la libérer. Une fois capturée, le bouton gauche sélectionne et le bouton droit (gardé enfoncé) ouvre la barre de menus, comme sur l'Amiga ; sur un pavé tactile, cliquez à deux doigts. Sans souris : <span class="kbd">Page préc.</span> (Amiga gauche) + <span class="kbd">Alt</span> gauche = bouton gauche, + <span class="kbd">Alt Gr</span> = bouton droit.</p>
       <p>Les touches Amiga sont la touche Windows/Cmd, ou les boutons <b>Amiga gauche</b> et <b>Amiga droite</b> sous les lecteurs, qui restent enfoncés jusqu'à la touche suivante. <span class="kbd">Menu</span> correspond à Help. Le bouton <b>Clavier</b> affiche un clavier A1200 complet à l'écran, pratique sur tablette.</p>
       <h3>Jouer sur écran tactile</h3>
-      <p>Le bouton <b>Joystick</b> (sous l'écran, ou dans la barre du plein écran) pose un joystick sur l'écran : le manche à gauche, <b>FEU</b> et un deuxième bouton à droite ; il commande le port joystick de l'Amiga, même en plein écran. En plein écran, une barre en haut à gauche donne aussi le <b>Clavier</b> complet, Espace, Entrée, Échap, F1 et F2, souvent demandés pour lancer un jeu ; elle se cache au bout de 4 secondes (touchez l'écran pour la rappeler). Sur téléphone, le plein écran passe en paysage, et <b>Pleine largeur</b> étire l'image sur toute la largeur (un second appui revient aux proportions de l'Amiga).</p>
+      <p>Le bouton <b>Joystick</b> (sous l'écran, ou dans la barre du plein écran) pose un joystick sur l'écran : le manche à gauche, <b>FEU</b> et un deuxième bouton à droite ; il commande le port joystick de l'Amiga, même en plein écran. En plein écran, une barre en haut à gauche donne aussi le <b>Clavier</b> complet, Espace, Entrée, Échap, F1 et F2, souvent demandés pour lancer un jeu ; elle se cache au bout de 4 secondes (touchez l'écran pour la rappeler). <b>Masquer</b> la cache pour de bon, même quand vous touchez l'écran : un petit rond discret en haut à droite la rappelle. Sur téléphone, le plein écran passe en paysage, et <b>Pleine largeur</b> étire l'image sur toute la largeur (un second appui revient aux proportions de l'Amiga).</p>
       <p>Dans <b>Réglages</b>, le joystick tactile se règle à votre main : <b>zone morte</b> du manche, disposition <b>gaucher</b> (manche à droite), <b>opacité</b> pour voir le jeu au travers, et <b>vibration</b> au tir et aux changements de direction (pas sur iPhone).</p>
       <h3>Écran tactile</h3>
       <p>L'écran se comporte comme un pavé tactile : glissez un doigt pour déplacer la souris, touchez pour cliquer, touchez deux fois et gardez le doigt posé pour glisser une fenêtre ou une icône. Pour les menus, posez deux doigts (bouton droit), glissez jusqu'à l'option et relevez.</p>
@@ -1707,6 +1713,18 @@ async function powerOn() {
         if (!better) throw new Error("WHDLoad a besoin d'un Kickstart 2.04 ou plus récent (le 3.1 de l'A1200) dans la Bibliothèque : avec le " + (KICK_NAMES[v[0]] || v[0]) + " il ne démarre pas. Le jeu, lui, peut utiliser le 1.3 : WHDLoad le lui fournit");
         romId = better.id;
         toast("Jeu WHDLoad : démarré avec " + (better.label || better.name) + " (WHDLoad a besoin d'un Kickstart 2.04 ou plus récent ; il fournit lui-même le 1.3 au jeu si besoin).");
+      }
+    }
+    /* Disque dur (Workbench, AmigaOS 3.1.4...) qui démarrerait sur AROS : le plus récent vrai Kickstart 2.04+ de la
+       Bibliothèque à la place, sinon un avertissement (AROS ne fait pas tourner un Workbench d'AmigaOS) */
+    if (!resume && !cd && !whd && !instJob && !E._kick && mounted.dh0 && !a500) {
+      const cur = romId === "aros" ? null : await DB.get(romId);
+      if (romId === "aros" || (cur && cur.custom && cur.custom.aros)) {
+        const all = await DB.all(); await romForWhd(all); /* note la version de chaque ROM */
+        const real = all.filter(r => r.kind === "rom" && !r.cd32 && !(r.custom && r.custom.aros) && r.kickVer && r.kickVer[0] >= 37 && r.kickVer[0] < 50)
+          .sort((x, y) => y.kickVer[0] - x.kickVer[0] || y.kickVer[1] - x.kickVer[1]);
+        if (real.length) { romId = real[0].id; toast("Disque dur démarré avec " + (real[0].label || real[0].name) + " plutôt qu'AROS (un Workbench d'AmigaOS a besoin de son vrai Kickstart)."); }
+        else toast("Ce disque dur démarre sur AROS. Si c'est un Workbench d'AmigaOS (3.1, 3.1.4…), ajoutez votre Kickstart avec « Ouvrir » (fichier .rom, par exemple kick.a1200.46.143), sinon le démarrage échoue.", true);
       }
     }
     /* AROS ne tient pas dans le seul Mo de l'A600 : 4 Mo de Fast, comme une carte PCMCIA */
@@ -2724,9 +2742,19 @@ $("#btnFull").onclick = () => {
   applyFill();
   /* La barre de touches du plein écran (fsBar) se cache avec le bouton : elle couvrait le haut de l'image de l'Amiga */
   const hideAll = on => { b.classList.toggle("hide", on); const bar = $("#fsBar"); if (bar) bar.classList.toggle("hide", on); };
-  const show = () => { if (!isFs()) return; hideAll(false); clearTimeout(timer); timer = setTimeout(() => hideAll(true), 4000); };
+  /* Masquer : les boutons restent cachés (le toucher ne les rappelle plus) jusqu'au petit rond en haut à droite */
+  let pinned = false;
+  const handle = $("#fsHandle"), hideBtn = $("#fsHide");
+  const pin = on => { pinned = on; t.classList.toggle("fs-pinned", on); };
+  if (hideBtn) hideBtn.addEventListener("click", e => { e.stopPropagation(); pin(true); clearTimeout(timer); hideAll(true); });
+  if (handle) {
+    handle.addEventListener("touchstart", e => { e.stopPropagation(); }, { passive: true });
+    const recall = e => { e.stopPropagation(); e.preventDefault(); pin(false); show(); };
+    handle.addEventListener("touchend", recall); handle.addEventListener("click", recall);
+  }
+  const show = () => { if (!isFs() || pinned) return; hideAll(false); clearTimeout(timer); timer = setTimeout(() => hideAll(true), 4000); };
   const onChange = () => {
-    if (!isFs()) { hideAll(true); try { screen.orientation.unlock(); } catch (e) {} return; }
+    if (!isFs()) { pin(false); hideAll(true); try { screen.orientation.unlock(); } catch (e) {} return; }
     /* Téléphone : l'image de l'Amiga est en largeur, le plein écran passe en paysage (Android ; ignoré ailleurs) */
     if (isTouch && screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {});
     show();
@@ -6106,7 +6134,7 @@ let uxDrivesRefresh = () => {};
   if (body && !body.querySelector(".ux-keys")) {
     const k = s => '<span class="kbd">' + s + "</span>";
     const sec = document.createElement("div"); sec.className = "ux-keys";
-    sec.innerHTML = '<p class="hint" id="siteVersion">Version du site : 21/12/2026 13:42 (2e07399) (heure de Paris). Après une mise à jour, rechargez la page : ce numéro doit changer.</p>' + "<h3>Où trouver quoi</h3><p><b>Machine</b> : allumer, réinitialiser, pause, <b>Turbo</b> (chargements accélérés, sans le son). <b>Jeux et fichiers</b> : la Bibliothèque (disquettes, disques durs, jeux WHDLoad, CD, Kickstart) et les Sauvegardes d'état. <b>Écran et son</b> : plein écran, capture, son. <b>Configuration</b> : tous les réglages de l'émulateur, rangés comme dans Amiberry ; un réglage se retrouve avec la recherche en haut à gauche. Sous la barre, les lecteurs : <b>Insérer</b> et <b>Éjecter</b> une disquette, <b>Brancher</b> et <b>Débrancher</b> un disque dur.</p>"
+    sec.innerHTML = '<p class="hint" id="siteVersion">Version du site : 21/12/2026 19:28 (5417336) (heure de Paris). Après une mise à jour, rechargez la page : ce numéro doit changer.</p>' + "<h3>Où trouver quoi</h3><p><b>Machine</b> : allumer, réinitialiser, pause, <b>Turbo</b> (chargements accélérés, sans le son). <b>Jeux et fichiers</b> : la Bibliothèque (disquettes, disques durs, jeux WHDLoad, CD, Kickstart) et les Sauvegardes d'état. <b>Écran et son</b> : plein écran, capture, son. <b>Configuration</b> : tous les réglages de l'émulateur, rangés comme dans Amiberry ; un réglage se retrouve avec la recherche en haut à gauche. Sous la barre, les lecteurs : <b>Insérer</b> et <b>Éjecter</b> une disquette, <b>Brancher</b> et <b>Débrancher</b> un disque dur.</p>"
       + "<h3>Quatre lecteurs de disquettes</h3><p>DF0: (interne) et trois lecteurs externes, DF1: à DF3: (DF2: et DF3: se déplient sous les lecteurs). Pour un jeu sur plusieurs disquettes, choisissez-les ou glissez-les <b>ensemble</b> (Insérer…, Ouvrir un fichier…, ou une archive .zip) : Disk 1 va dans DF0:, Disk 2 dans DF1:, etc., dans l'ordre des noms. DF2: et DF3: existent dès qu'une disquette y est placée à l'allumage ; sinon l'Amiga n'a que deux lecteurs, ce que certains jeux préfèrent. Les jeux qui savent lire plusieurs lecteurs ne demandent alors plus de changer de disquette. Les disquettes d'un même jeu (« Disk 1 », « Disk 2 »…) n'ont qu'une vignette à l'accueil, qui démarre sur la première ; pendant la partie, le bouton <b>Disquette suivante</b> (sous l'écran, et dans la barre du plein écran) met la suivante dans DF0:.</p>"
       + "<h3>Raccourcis clavier</h3><p>" + k("F12") + " ouvre ou ferme la Configuration (l'Amiga se met en pause). "
       + k("Ctrl") + "+" + k("Maj") + "+" + k("S") + " sauvegarde la partie dans l'emplacement 1, " + k("Ctrl") + "+" + k("Maj") + "+" + k("R") + " la reprend. " + k("Ctrl") + "+" + k("Maj") + "+" + k("→") + " active ou arrête le Turbo. "

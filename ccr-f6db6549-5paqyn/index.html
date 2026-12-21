@@ -618,6 +618,12 @@ body.is-off #btnTurbo{display:none!important}
 .scan-d{color:#333;font-size:12px}
 #scanActs .scan-left{flex:1}
 #scanActs{flex-wrap:wrap;justify-content:flex-end}
+.preset-box{display:flex;flex-wrap:wrap;gap:8px}
+.preset-box .gad{flex:1 1 220px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;white-space:normal;height:auto;padding:8px 10px}
+.preset-box .gad small{font-size:12px;opacity:.8;font-weight:normal}
+#presetBox .gad{background:#aaa;color:#000}
+#presetBox .gad[aria-pressed=true]{background:var(--wb-blue);color:#fff}
+#presetBox .gad[disabled]{opacity:.5}
 
 /* Débogueur 68000 (F12) : sous l'écran, lisible sur téléphone */
 .dbg-panel{margin:10px auto 0;max-width:960px;width:100%;min-width:0;box-sizing:border-box;background:#0f141c;color:#d8e0ea;border:1px solid #3a4a62;border-radius:10px;
@@ -915,7 +921,7 @@ body.mode-integre .bezel{padding:8px!important}
     Vos fichiers restent dans ce navigateur (stockage local) et ne sont envoyés nulle part.
     <br>Aussi en application, sur le même cœur : <a href="https://github.com/laurent-67370/amiga1200-android/releases/tag/dev" rel="noopener" target="_blank">Android</a> et <a href="https://github.com/laurent-67370/amiga1200-mac/releases/tag/dev" rel="noopener" target="_blank">Mac</a> (avec JIT), <a href="https://github.com/laurent-67370/amiga1200-pc/releases/tag/dev" rel="noopener" target="_blank">Windows et Linux</a>.
     <br><a href="sae/">Ancienne version (cœur SAE)</a>, conservée pour comparer : elle partage la même Bibliothèque.
-    <br><b>Version du site : 05/12/2026 13:58 (178933e)</b> (heure de Paris).
+    <br><b>Version du site : 21/12/2026 11:56 (47c70d1)</b> (heure de Paris).
   </p>
 </main>
 
@@ -927,6 +933,14 @@ body.mode-integre .bezel{padding:8px!important}
   <div class="win wb">
     <div class="titlebar"><button class="closebox" data-close aria-label="Fermer"></button><span class="t" id="tSettings">Réglages de l'Amiga 1200</span><span class="stripes"></span></div>
     <div class="body">
+      <h3>Préréglage</h3>
+      <div class="opt preset-box" id="presetBox">
+        <button type="button" class="gad" data-preset="orig" aria-pressed="false"><b>Matériel d'origine</b><small>Processeur d'origine au cycle près, sans extension, Kickstart 1.3 (A500) ou 3.1 (A1200)</small></button>
+        <button type="button" class="gad" data-preset="plus" aria-pressed="false"><b>Amiga amélioré</b><small>Kickstart le plus récent, 68030 + 8 Mo de Fast (A1200), processeur rapide, lecteurs turbo</small></button>
+      </div>
+      <p class="hint" id="presetState"></p>
+      <p class="hint">Pour comparer un jeu ou une démo sur la machine d'usine et sur une machine modernisée. La plupart des jeux et démos prennent le matériel en direct et ignorent le Kickstart ; ce qui casse le plus souvent, c'est la vitesse du processeur. Le Kickstart n'est changé que s'il y en a un qui convient dans la Bibliothèque. « Matériel d'origine » est au cycle près : plus fidèle, mais plus gourmand.</p>
+
       <h3>Modèle</h3>
       <div class="opt" data-setting="model">
         <label><input type="radio" name="model" value="a1200"> Amiga 1200 (68EC020, AGA, 2 Mo)</label>
@@ -5706,7 +5720,7 @@ const abSvg = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${AB_IC
 /* Panneaux : groupe, icône, « simple » (visible sans les réglages experts), hôte(s) et sections des réglages */
 const AB_PANELS = [
   { id: "play", label: "Jouer", group: "Général", icon: "play", simple: true, hosts: ["idle"] },
-  { id: "quick", label: "Démarrage rapide", group: "Général", icon: "rocket", hosts: ["settings"], secs: ["Modèle"] },
+  { id: "quick", label: "Démarrage rapide", group: "Général", icon: "rocket", hosts: ["settings"], secs: ["Préréglage", "Modèle"] },
   { id: "configs", label: "Configurations", group: "Général", icon: "file", simple: true, hosts: ["configs"] },
   { id: "library", label: "Bibliothèque", group: "Général", icon: "folder", simple: true, hosts: ["lib"] },
   { id: "whdload", label: "WHDLoad", group: "Général", icon: "download", hosts: ["settings"], secs: ["Jeux WHDLoad"] },
@@ -6071,7 +6085,7 @@ let uxDrivesRefresh = () => {};
   if (body && !body.querySelector(".ux-keys")) {
     const k = s => '<span class="kbd">' + s + "</span>";
     const sec = document.createElement("div"); sec.className = "ux-keys";
-    sec.innerHTML = '<p class="hint" id="siteVersion">Version du site : 05/12/2026 13:58 (178933e) (heure de Paris). Après une mise à jour, rechargez la page : ce numéro doit changer.</p>' + "<h3>Où trouver quoi</h3><p><b>Machine</b> : allumer, réinitialiser, pause, <b>Turbo</b> (chargements accélérés, sans le son). <b>Jeux et fichiers</b> : la Bibliothèque (disquettes, disques durs, jeux WHDLoad, CD, Kickstart) et les Sauvegardes d'état. <b>Écran et son</b> : plein écran, capture, son. <b>Configuration</b> : tous les réglages de l'émulateur, rangés comme dans Amiberry ; un réglage se retrouve avec la recherche en haut à gauche. Sous la barre, les lecteurs : <b>Insérer</b> et <b>Éjecter</b> une disquette, <b>Brancher</b> et <b>Débrancher</b> un disque dur.</p>"
+    sec.innerHTML = '<p class="hint" id="siteVersion">Version du site : 21/12/2026 11:56 (47c70d1) (heure de Paris). Après une mise à jour, rechargez la page : ce numéro doit changer.</p>' + "<h3>Où trouver quoi</h3><p><b>Machine</b> : allumer, réinitialiser, pause, <b>Turbo</b> (chargements accélérés, sans le son). <b>Jeux et fichiers</b> : la Bibliothèque (disquettes, disques durs, jeux WHDLoad, CD, Kickstart) et les Sauvegardes d'état. <b>Écran et son</b> : plein écran, capture, son. <b>Configuration</b> : tous les réglages de l'émulateur, rangés comme dans Amiberry ; un réglage se retrouve avec la recherche en haut à gauche. Sous la barre, les lecteurs : <b>Insérer</b> et <b>Éjecter</b> une disquette, <b>Brancher</b> et <b>Débrancher</b> un disque dur.</p>"
       + "<h3>Quatre lecteurs de disquettes</h3><p>DF0: (interne) et trois lecteurs externes, DF1: à DF3: (DF2: et DF3: se déplient sous les lecteurs). Pour un jeu sur plusieurs disquettes, choisissez-les ou glissez-les <b>ensemble</b> (Insérer…, Ouvrir un fichier…, ou une archive .zip) : Disk 1 va dans DF0:, Disk 2 dans DF1:, etc., dans l'ordre des noms. DF2: et DF3: existent dès qu'une disquette y est placée à l'allumage ; sinon l'Amiga n'a que deux lecteurs, ce que certains jeux préfèrent. Les jeux qui savent lire plusieurs lecteurs ne demandent alors plus de changer de disquette. Les disquettes d'un même jeu (« Disk 1 », « Disk 2 »…) n'ont qu'une vignette à l'accueil, qui démarre sur la première ; pendant la partie, le bouton <b>Disquette suivante</b> (sous l'écran, et dans la barre du plein écran) met la suivante dans DF0:.</p>"
       + "<h3>Raccourcis clavier</h3><p>" + k("F12") + " ouvre ou ferme la Configuration (l'Amiga se met en pause). "
       + k("Ctrl") + "+" + k("Maj") + "+" + k("S") + " sauvegarde la partie dans l'emplacement 1, " + k("Ctrl") + "+" + k("Maj") + "+" + k("R") + " la reprend. " + k("Ctrl") + "+" + k("Maj") + "+" + k("→") + " active ou arrête le Turbo. "
@@ -7150,6 +7164,99 @@ if (window.parent !== window) window.addEventListener("message", e => {
 });
 function trainerPret() {
   if (window.parent !== window) window.parent.postMessage({ type: "68kt-pret" }, location.origin);
+}
+
+/* =========================================================
+   Préréglages « Matériel d'origine » / « Amiga amélioré »
+   =========================================================
+   Deux réglages d'un clic pour comparer un jeu ou une démo sur la machine telle qu'elle sortait d'usine et sur une
+   machine modernisée (Kickstart récent, carte accélératrice, mémoire Fast, lecteurs turbo).
+   - Origine : processeur d'origine au cycle près, aucune extension, lecteurs à vitesse réelle, chipset du modèle ;
+     Kickstart 1.3 (A500, choix automatique) ou 3.0 / 3.1 (A1200) s'ils sont dans la Bibliothèque.
+   - Amélioré : 68030 + FPU et 8 Mo de Fast (A1200), processeur rapide, lecteurs turbo ; le Kickstart le plus récent
+     de la Bibliothèque (3.1.4, 3.2…) s'il y en a un.
+   Le Kickstart n'est changé que si la Bibliothèque en contient un qui convient ; le reste s'applique toujours. */
+
+const PRESET_HW = {
+  orig: { cpu: "orig", compat: "max", accel: "none", fast: "0", z3: "0", rtg: "0", floppy: "orig" },
+  plus: {
+    a1200: { cpu: "max", compat: "normal", accel: "030", fast: "8", z3: "0", rtg: "0", floppy: "turbo" },
+    a500: { cpu: "max", compat: "normal", fast: "8", floppy: "turbo" },
+    a600: { cpu: "max", compat: "normal", fast: "8", floppy: "turbo" },
+    a3000: { cpu: "max", compat: "normal", accel: "040", floppy: "turbo" },
+    a4000: { cpu: "max", compat: "normal", accel: "040", floppy: "turbo" }
+  }
+};
+const presetModel = () => S.model === "cd32" || S.model === "cdtv" ? null : (S.model || "a1200");
+function presetHw(kind) {
+  const m = presetModel(); if (!m) return null;
+  if (kind === "orig") return Object.assign({}, PRESET_HW.orig, CHIP_DEFAULTS);
+  return PRESET_HW.plus[m] || PRESET_HW.plus.a1200;
+}
+
+/* Kickstart de la Bibliothèque avec leur version (37 = 2.04, 39 = 3.0, 40 = 3.1, 45+ = 3.1.4, 3.2…) */
+async function presetKicks() {
+  const out = [];
+  for (const r of (await DB.all()).filter(x => x.kind === "rom" && !x.cd32)) {
+    if (r.kickVer === undefined) { try { r.kickVer = kickVersion(new Uint8Array(await r.blob.slice(0, 16).arrayBuffer())); await DB.put(r); } catch (e) { r.kickVer = null; } }
+    if (r.kickVer) out.push(r);
+  }
+  return out;
+}
+/* Kickstart à prendre : { key: "romId"|"romId500", id } ou null (on n'y touche pas) */
+async function presetRom(kind) {
+  const m = presetModel(); if (m !== "a1200" && m !== "a500") return null;
+  const key = m === "a500" ? "romId500" : "romId", ks = await presetKicks();
+  if (kind === "orig") {
+    if (m === "a500") return { key, id: "auto" }; /* le 1.x le plus proche du 1.3 */
+    const o = ks.filter(r => r.kickVer[0] === 39 || r.kickVer[0] === 40).sort((a, b) => b.kickVer[0] - a.kickVer[0]);
+    return o.length ? { key, id: o[0].id } : null;
+  }
+  const best = ks.filter(r => r.kickVer[0] >= (m === "a500" ? 37 : 40)).sort((a, b) => b.kickVer[0] - a.kickVer[0] || (b.kickVer[1] || 0) - (a.kickVer[1] || 0))[0];
+  return best ? { key, id: best.id } : null;
+}
+const presetRomName = async id => {
+  if (id === "auto") { const e = await romFor500(); if (e === "aros") return "AROS (aucun Kickstart 1.x dans la Bibliothèque)"; id = e; }
+  if (id === "aros") return "AROS";
+  const r = await DB.get(id); return r ? (r.label || r.name) : "?";
+};
+
+/* Préréglage qui correspond aux réglages actuels ("orig", "plus" ou "") */
+function presetCurrent() {
+  for (const kind of ["orig", "plus"]) {
+    const hw = presetHw(kind);
+    const def = Object.assign({ z3: "0", rtg: "0", accel: "none" }, CHIP_DEFAULTS);
+    if (hw && Object.keys(hw).every(k => String(S[k] === undefined ? (def[k] || "") : S[k]) === String(hw[k]))) return kind;
+  }
+  return "";
+}
+function presetUi() {
+  const box = $("#presetBox"); if (!box) return;
+  const m = presetModel(), cur = presetCurrent();
+  for (const b of box.querySelectorAll("button[data-preset]")) { b.disabled = !m; b.setAttribute("aria-pressed", String(b.dataset.preset === cur)); }
+  $("#presetState").textContent = !m ? "Les consoles CD gardent leur matériel d'origine."
+    : cur === "orig" ? "Actuellement : matériel d'origine." : cur === "plus" ? "Actuellement : Amiga amélioré." : "Actuellement : réglages personnalisés.";
+}
+async function presetApply(kind) {
+  const hw = presetHw(kind); if (!hw) return;
+  Object.assign(S, hw);
+  const rom = await presetRom(kind);
+  let romTxt = "";
+  if (rom) { S[rom.key] = rom.id; romTxt = " Kickstart : " + await presetRomName(rom.id) + "."; }
+  else if (presetModel() === "a1200" || presetModel() === "a500")
+    romTxt = kind === "orig" ? " Kickstart inchangé (aucun 3.0 / 3.1 dans la Bibliothèque)." : " Kickstart inchangé (aucun plus récent dans la Bibliothèque).";
+  saveSettings(); syncSettingsForm();
+  try { await renderRomChoices(); } catch (e) {}
+  if (typeof renderLauncherSoon === "function") renderLauncherSoon();
+  presetUi();
+  toast((kind === "orig" ? "Matériel d'origine" : "Amiga amélioré") + " :" + romTxt + (running ? " S'applique au prochain allumage." : ""));
+}
+{
+  const box = $("#presetBox");
+  if (box) box.addEventListener("click", e => { const b = e.target.closest("button[data-preset]"); if (b && !b.disabled) presetApply(b.dataset.preset); });
+  const _s = syncSettingsForm; syncSettingsForm = () => { _s(); presetUi(); };
+  $("#winSettings").addEventListener("change", () => presetUi());
+  presetUi();
 }
 
 

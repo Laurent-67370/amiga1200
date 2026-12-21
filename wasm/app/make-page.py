@@ -909,6 +909,42 @@ rep('''  if (sessionStorage.getItem("a1200.autostart")) { sessionStorage.removeI
   trainerPret();''')
 
 # Débogueur 68000 (cœur WinUAE 6, F12) : avant le mode simple, qui ajoute son bouton à sa barre
+# Préréglages « Matériel d'origine » / « Amiga amélioré » (en tête des réglages, panneau Démarrage rapide)
+rep('''      <h3>Modèle</h3>
+      <div class="opt" data-setting="model">''', '''      <h3>Préréglage</h3>
+      <div class="opt preset-box" id="presetBox">
+        <button type="button" class="gad" data-preset="orig" aria-pressed="false"><b>Matériel d'origine</b><small>Processeur d'origine au cycle près, sans extension, Kickstart 1.3 (A500) ou 3.1 (A1200)</small></button>
+        <button type="button" class="gad" data-preset="plus" aria-pressed="false"><b>Amiga amélioré</b><small>Kickstart le plus récent, 68030 + 8 Mo de Fast (A1200), processeur rapide, lecteurs turbo</small></button>
+      </div>
+      <p class="hint" id="presetState"></p>
+      <p class="hint">Pour comparer un jeu ou une démo sur la machine d'usine et sur une machine modernisée. La plupart des jeux et démos prennent le matériel en direct et ignorent le Kickstart ; ce qui casse le plus souvent, c'est la vitesse du processeur. Le Kickstart n'est changé que s'il y en a un qui convient dans la Bibliothèque. « Matériel d'origine » est au cycle près : plus fidèle, mais plus gourmand.</p>
+
+      <h3>Modèle</h3>
+      <div class="opt" data-setting="model">''')
+rep("/* Profil par disque */", (APP / "preset-puae.js").read_text(encoding="utf-8") + "\n/* Profil par disque */")
+rep("/* Profil par disque */", (APP / "kickstudio-puae.js").read_text(encoding="utf-8") + "\n/* Profil par disque */")
+rep("</style>", """.ks{display:flex;flex-direction:column;gap:8px}
+.ks-top select{max-width:100%}
+.ks-info{margin:0;font-size:13px}
+.ks-table{max-height:46vh;overflow:auto;border:1px solid #888;background:rgba(255,255,255,.35)}
+.ks-table table{border-collapse:collapse;width:100%;font-size:13px}
+.ks-table th,.ks-table td{padding:2px 6px;text-align:left;white-space:nowrap;border-bottom:1px solid rgba(0,0,0,.12)}
+.ks-table th{position:sticky;top:0;background:#bbb}
+.ks-table tr.off td{opacity:.5;text-decoration:line-through}
+.ks-table tr.off td:first-child{text-decoration:none;opacity:1}
+.ks-table input[type=number]{width:4.5em}
+.ks-btns{display:flex;flex-wrap:wrap;gap:6px}
+.ks-log{margin:0;padding-left:20px;font-size:13px}
+.ks-help{font-size:13px}\n.ks-ecran{font-size:13px}\n.ks-ecran label,.ks-name{display:flex;gap:6px;align-items:center;margin:3px 0}\n.ks-ecran input,.ks-name input{flex:1;min-width:0;max-width:22em}
+.ks-help ul{padding-left:20px;margin:6px 0}
+</style>""")
+rep("</style>", """.preset-box{display:flex;flex-wrap:wrap;gap:8px}
+.preset-box .gad{flex:1 1 220px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;white-space:normal;height:auto;padding:8px 10px}
+.preset-box .gad small{font-size:12px;opacity:.8;font-weight:normal}
+#presetBox .gad{background:#aaa;color:#000}
+#presetBox .gad[aria-pressed=true]{background:var(--wb-blue);color:#fff}
+#presetBox .gad[disabled]{opacity:.5}
+</style>""")
 rep("/* Profil par disque */", (APP / "debug-puae.js").read_text(encoding="utf-8") + "\n/* Profil par disque */")
 rep("</style>", (APP / "debug-puae.css").read_text(encoding="utf-8") + "</style>")
 

@@ -333,6 +333,7 @@ async function powerOn() {
       const r = await DB.get(romId);
       if (cd && !cdtv) kick = cdRoms.main;
       else if (r) kick = new Uint8Array(await r.blob.arrayBuffer());
+      if (r && r.custom && r.custom.aros) arosExt = await fetchGz("aros-ext.bin.gz"); /* AROS personnalisé (Atelier Kickstart) : avec son extension */
       else if (resume) throw new Error("le Kickstart de cette sauvegarde n'est plus dans la Bibliothèque");
       else if (romId === S.romId) { S.romId = "aros"; saveSettings(); }
       if (kick && S.keyId) { const k = await DB.get(S.keyId); if (k) key = new Uint8Array(await k.blob.arrayBuffer()); }

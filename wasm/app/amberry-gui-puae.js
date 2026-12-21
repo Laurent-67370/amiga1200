@@ -36,7 +36,7 @@ const abSvg = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${AB_IC
 /* Panneaux : groupe, icône, « simple » (visible sans les réglages experts), hôte(s) et sections des réglages */
 const AB_PANELS = [
   { id: "play", label: "Jouer", group: "Général", icon: "play", simple: true, hosts: ["idle"] },
-  { id: "quick", label: "Démarrage rapide", group: "Général", icon: "rocket", hosts: ["settings"], secs: ["Modèle"] },
+  { id: "quick", label: "Démarrage rapide", group: "Général", icon: "rocket", hosts: ["settings"], secs: ["Préréglage", "Modèle"] },
   { id: "configs", label: "Configurations", group: "Général", icon: "file", simple: true, hosts: ["configs"] },
   { id: "library", label: "Bibliothèque", group: "Général", icon: "folder", simple: true, hosts: ["lib"] },
   { id: "whdload", label: "WHDLoad", group: "Général", icon: "download", hosts: ["settings"], secs: ["Jeux WHDLoad"] },
@@ -52,10 +52,11 @@ const AB_PANELS = [
   { id: "sound", label: "Son", group: "Sortie", icon: "volume", hosts: ["sound"] },
   { id: "input", label: "Entrées", group: "Entrées / ports", icon: "gamepad", simple: true, hosts: ["settings", "ctl"], secs: ["Joystick", "Clavier à l'écran"] },
   { id: "misc", label: "Divers", group: "Utilitaires", icon: "wrench", hosts: ["settings"], secs: ["MIDI"] },
-  { id: "states", label: "Sauvegardes d'état", group: "Utilitaires", icon: "bookmark", hosts: ["states"] }
+  { id: "states", label: "Sauvegardes d'état", group: "Utilitaires", icon: "bookmark", hosts: ["states"] },
+  { id: "kick", label: "Atelier Kickstart", group: "Utilitaires", icon: "sim", hosts: ["kick"], secs: [] }
 ];
 const AB_HOST_SEL = { idle: "#idle", settings: "#winSettings", lib: "#winLib", states: "#winStates", help: "#winHelp", drives: ".drives" };
-const AB_OWN = { about: "#abAbout", sound: "#abSound", configs: "#abConfigs", ctl: "#abCtl" }; /* éléments propres à l'interface */
+const AB_OWN = { about: "#abAbout", sound: "#abSound", configs: "#abConfigs", ctl: "#abCtl", kick: "#abKick" }; /* éléments propres à l'interface */
 const AB_WIN_PANEL = { winSettings: "quick", winLib: "library", winStates: "states", winHelp: "about" };
 
 const ab = { el: null, panel: null, homes: new Map(), pausedByGui: false, open: false };
@@ -182,6 +183,7 @@ function abRefresh(name) {
     else if (name === "sound") $("#abMute").checked = !!S.muted;
     else if (name === "ctl") renderCtl();
     else if (name === "configs") renderCfgs();
+    else if (name === "kick" && typeof kickRender === "function") kickRender();
   } catch (e) { console.warn(e); }
 }
 function abShow(id) {

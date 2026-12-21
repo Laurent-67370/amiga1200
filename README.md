@@ -143,6 +143,39 @@ WinUAE 6. C'est le débogueur de WinUAE, affiché sous l'écran :
   mémoire (`w`), recherche, saut jusqu'à un RTS (`fi`)… Adresses en hexadécimal (`40000`, ou `pc`).
 - Fermer le panneau (ou Maj+F12) referme le débogueur et l'Amiga repart ; réinitialiser ou éteindre le referme aussi.
 
+### Matériel d'origine / Amiga amélioré
+
+Dans la configuration (F12), panneau **Démarrage rapide**, deux préréglages d'un clic pour comparer un jeu ou une démo
+sur la machine d'usine et sur une machine modernisée :
+
+- **Matériel d'origine** : processeur d'origine au cycle près, aucune extension, lecteurs à vitesse réelle ; Kickstart
+  1.3 (A500) ou 3.0 / 3.1 (A1200) s'il est dans la Bibliothèque.
+- **Amiga amélioré** : Kickstart le plus récent de la Bibliothèque (3.1.4, 3.2…), 68030 + FPU et 8 Mo de Fast sur
+  l'A1200 (8 Mo de Fast sur l'A500), processeur rapide, lecteurs turbo.
+
+Le préréglage en cours est indiqué ; toucher un réglage à la main repasse en « personnalisé ».
+
+### Atelier Kickstart
+
+Configuration (F12) → Utilitaires → **Atelier Kickstart** : pour personnaliser sa propre ROM (ou AROS, libre), sans
+qu'elle quitte le navigateur.
+
+- Liste des modules résidents (nom, version, type, priorité, taille, adresse), version et somme de contrôle de la ROM,
+  espace libre.
+- **Désactiver / réactiver** un module, changer sa **priorité**.
+- **Ajouter un module** : un exécutable Amiga prévu pour la ROM (étiquette RomTag, sans BSS), relogé dans l'espace
+  libre ; à nom égal, exec garde la version la plus récente (scsi.device, FastFileSystem, exec… plus récents).
+- **Enregistrer** (somme de contrôle recalculée, nouvelle ROM dans la Bibliothèque), **Enregistrer et démarrer**,
+  **exporter** en `.rom` ou en deux moitiés 16 bits pour graver les EPROM d'un A1200 / A4000.
+
+- **Retirer** un module désactivé libère sa place pour d'autres modules.
+- **Écran de démarrage personnel** : un module de 830 octets (source : `wasm/app/kickstart/ecran-demarrage.s`, à
+  modifier et assembler dans le 68k Trainer) affiche quatre lignes de texte au choix sur un dégradé Copper pendant
+  4 secondes, juste avant « insérez une disquette » (bouton gauche : passer).
+- **Nom de ma ROM** : par exemple « Kickstart 3.2 bis » à partir de son Kickstart 3.1.
+
+Une ROM Kickstart modifiée reste pour l'usage personnel : le Kickstart d'origine appartient à ses ayants droit.
+
 ## Jeux WHDLoad
 
 **En un geste** : ouvrez l'archive `.lha` du jeu (**Ouvrir un fichier…** sur l'accueil, ou glissez-la sur la page).

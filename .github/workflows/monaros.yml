@@ -1,0 +1,46 @@
+name: Mon AROS
+
+# Fabrique « Mon AROS » (wasm/monaros/build.sh) à partir de la dernière version nocturne d'AROS pour Amiga 68k
+# et le publie dans monaros/ (main) ou <branche>/monaros/ (essais). Le bouton « Mon AROS » de l'accueil le télécharge.
+# Les fichiers publiés restent en place : si SourceForge n'a plus de version 68k, le site garde la précédente.
+on:
+  push:
+    paths: ["wasm/monaros/**", ".github/workflows/monaros.yml"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version nocturne AAAAMMJJ (vide : la plus récente)"
+        required: false
+
+concurrency:
+  group: publication
+  cancel-in-progress: false
+
+jobs:
+  monaros:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Outils
+        run: pip install pycdlib
+      - name: Fabriquer Mon AROS
+        run: wasm/monaros/build.sh wasm/dist/monaros "${{ github.event.inputs.version }}"
+      - name: Publier
+        run: |
+          git fetch --depth 1 origin main
+          git worktree add ../site-main origin/main
+          if [ "$GITHUB_REF_NAME" = "main" ]; then D=monaros; else D="$GITHUB_REF_NAME/monaros"; fi
+          mkdir -p "../site-main/$D" && cp wasm/dist/monaros/* "../site-main/$D/"
+          cd ../site-main
+          git add -A "$D"
+          if git diff --cached --quiet; then echo "rien à publier"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898099+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Publication Mon AROS ($GITHUB_REF_NAME) : $(jq -r .version "$D/version.json")"
+          for i in 1 2 3; do git push origin HEAD:main && break; git pull --rebase origin main; done
+          echo "::notice title=Mon AROS publié::$(cat "$D/version.json")"

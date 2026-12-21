@@ -923,6 +923,7 @@ rep('''      <h3>Modèle</h3>
       <div class="opt" data-setting="model">''')
 rep("/* Profil par disque */", (APP / "preset-puae.js").read_text(encoding="utf-8") + "\n/* Profil par disque */")
 rep("/* Profil par disque */", (APP / "kickstudio-puae.js").read_text(encoding="utf-8") + "\n/* Profil par disque */")
+rep("/* Profil par disque */", (APP / "monaros-puae.js").read_text(encoding="utf-8") + "\n/* Profil par disque */")
 rep("</style>", """.ks{display:flex;flex-direction:column;gap:8px}
 .ks-top select{max-width:100%}
 .ks-info{margin:0;font-size:13px}

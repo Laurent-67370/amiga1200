@@ -1,0 +1,8 @@
+Echo "*E[1;33m================================================*E[0m"
+Echo "*E[1;33m   Mon AROS - Amiga 1200 personnalise*E[0m"
+Echo "*E[1;33m================================================*E[0m"
+Echo "Bienvenue ! Systeme AROS libre, version 20261214."
+Echo "Commandes utiles : Dir, List, Info, Avail, Version, Type"
+Echo "Tes programmes : tiroir MonAROS:Perso"
+Echo ""
+Prompt "*E[1;32mMonAROS*E[0m %N.%S> "

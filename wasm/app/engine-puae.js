@@ -318,6 +318,18 @@ async function powerOn() {
         toast("Jeu WHDLoad : démarré avec " + (better.label || better.name) + " (WHDLoad a besoin d'un Kickstart 2.04 ou plus récent ; il fournit lui-même le 1.3 au jeu si besoin).");
       }
     }
+    /* Disque dur (Workbench, AmigaOS 3.1.4...) qui démarrerait sur AROS : le plus récent vrai Kickstart 2.04+ de la
+       Bibliothèque à la place, sinon un avertissement (AROS ne fait pas tourner un Workbench d'AmigaOS) */
+    if (!resume && !cd && !whd && !instJob && !E._kick && mounted.dh0 && !a500) {
+      const cur = romId === "aros" ? null : await DB.get(romId);
+      if (romId === "aros" || (cur && cur.custom && cur.custom.aros)) {
+        const all = await DB.all(); await romForWhd(all); /* note la version de chaque ROM */
+        const real = all.filter(r => r.kind === "rom" && !r.cd32 && !(r.custom && r.custom.aros) && r.kickVer && r.kickVer[0] >= 37 && r.kickVer[0] < 50)
+          .sort((x, y) => y.kickVer[0] - x.kickVer[0] || y.kickVer[1] - x.kickVer[1]);
+        if (real.length) { romId = real[0].id; toast("Disque dur démarré avec " + (real[0].label || real[0].name) + " plutôt qu'AROS (un Workbench d'AmigaOS a besoin de son vrai Kickstart)."); }
+        else toast("Ce disque dur démarre sur AROS. Si c'est un Workbench d'AmigaOS (3.1, 3.1.4…), ajoutez votre Kickstart avec « Ouvrir » (fichier .rom, par exemple kick.a1200.46.143), sinon le démarrage échoue.", true);
+      }
+    }
     /* AROS ne tient pas dans le seul Mo de l'A600 : 4 Mo de Fast, comme une carte PCMCIA */
     if (model === "a600" && romId === "aros" && !+E.fast) { E.fast = "4"; toast("Amiga 600 avec AROS : 4 Mo de mémoire Fast ajoutés (AROS ne tient pas dans 1 Mo). Avec un vrai Kickstart 2.05 ou 3.1, l'A600 garde sa mémoire d'origine."); }
     if (cdtv && romId === "aros") throw new Error("le CDTV a besoin d'un vrai Kickstart (1.3 de préférence) dans la Bibliothèque");

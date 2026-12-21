@@ -191,7 +191,7 @@ async function ksSave(boot) {
   const base = typed || (KS.src.label || KS.src.name).replace(/\s*\(perso[^)]*\)\s*$/, "");
   const name = base + " (perso " + new Date().toLocaleDateString("fr-FR") + ")";
   const rec = { id: newId(), kind: "rom", name: name.replace(/[\\/:*?"<>|]/g, "-") + ".rom", label: name, size: u8.length, blob: new Blob([u8]),
-    crc: crc32u8(u8), added: Date.now(), kickVer: kickVersion(u8), custom: { from: KS.src.id, log: KS.log.slice(), aros: KS.src.id === "aros" || !!(KS.src.custom && KS.src.custom.aros) } };
+    crc: crc32u8(u8), added: Date.now(), kickVer: kickVersion(u8), custom: { from: KS.src.id, log: KS.log.slice(), aros: KS.src.id === "aros" || !!(KS.src.custom && KS.src.custom.aros), ext: KS.src.custom && KS.src.custom.ext } };
   await DB.put(rec);
   if (u8.length === 262144) S.romId500 = rec.id; else S.romId = rec.id;
   saveSettings();

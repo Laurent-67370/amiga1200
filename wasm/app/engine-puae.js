@@ -105,7 +105,7 @@ async function bootProfileRec() {
 async function effectiveSettings() {
   const e = Object.assign({}, S);
   const r = await bootProfileRec();
-  if (r) { for (const k of PROFILE_KEYS) if (r.profile[k] !== undefined) e[k] = r.profile[k]; e._profile = r.name.replace(/\.(adf|dms|hdf)$/i, ""); }
+  if (r) { for (const k of PROFILE_KEYS) if (r.profile[k] !== undefined) e[k] = r.profile[k]; e._profile = r.name.replace(/\.(adf|dms|hdf)$/i, ""); if (r.kick) e._kick = r.kick; }
   return e;
 }
 
@@ -302,10 +302,11 @@ async function powerOn() {
     /* Cœur : celui de la sauvegarde reprise, sinon celui des réglages */
     E.core = resume ? E.core || "puae" : S.core || "winuae6"; /* une sauvegarde sans cœur noté date de PUAE */
     if (instJob) E.core = "winuae6";
+    if (E._kick && !resume && !cd) E.core = "winuae6"; /* disque livré avec son Kickstart (Mon AROS) : essayé avec WinUAE 6 */
     if (whdGame && whdGame.whdArgs) E.core = "winuae6"; /* programme lancé par GenericKick : options de WHDLoad, sur WinUAE 6 */
     if ((WINUAE_ONLY.has(model) || cdtv) && E.core !== "winuae6") { E.core = "winuae6"; toast(MODELS[cdtv ? "cdtv" : model].name + " : allumé avec le cœur WinUAE 6 (PUAE ne l'émule pas)."); }
     const amb = E.core === "winuae6";
-    let romId = cd ? (cdtv ? (resume ? resume.ctx.rom : await romForModel("cdtv")) : cdRoms.id) : resume ? resume.ctx.rom : a500 ? await romFor500() : WINUAE_ONLY.has(model) ? await romForModel(model) : S.romId;
+    let romId = cd ? (cdtv ? (resume ? resume.ctx.rom : await romForModel("cdtv")) : cdRoms.id) : resume ? resume.ctx.rom : E._kick ? E._kick : a500 ? await romFor500() : WINUAE_ONLY.has(model) ? await romForModel(model) : S.romId;
     /* Jeu WHDLoad ou installation : il faut un Kickstart 2.04 ou plus récent (le script de démarrage et WHDLoad
        l'utilisent ; le jeu, lui, retrouve son 1.3 par les Kickstart de WHDLoad) */
     if ((whd || instJob) && !resume && romId !== "aros") {
@@ -333,7 +334,7 @@ async function powerOn() {
       const r = await DB.get(romId);
       if (cd && !cdtv) kick = cdRoms.main;
       else if (r) kick = new Uint8Array(await r.blob.arrayBuffer());
-      if (r && r.custom && r.custom.aros) arosExt = await fetchGz("aros-ext.bin.gz"); /* AROS personnalisé (Atelier Kickstart) : avec son extension */
+      if (r && r.custom && r.custom.aros) arosExt = await fetchGz(r.custom.ext || "aros-ext.bin.gz"); /* AROS personnalisé (Atelier Kickstart) : avec son extension */
       else if (resume) throw new Error("le Kickstart de cette sauvegarde n'est plus dans la Bibliothèque");
       else if (romId === S.romId) { S.romId = "aros"; saveSettings(); }
       if (kick && S.keyId) { const k = await DB.get(S.keyId); if (k) key = new Uint8Array(await k.blob.arrayBuffer()); }

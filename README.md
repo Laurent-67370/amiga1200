@@ -176,6 +176,16 @@ qu'elle quitte le navigateur.
 
 Une ROM Kickstart modifiée reste pour l'usage personnel : le Kickstart d'origine appartient à ses ayants droit.
 
+### Mon AROS
+
+Le bouton **Mon AROS** de l'accueil démarre un Amiga 1200 complet sous AROS, le système libre compatible AmigaOS, personnalisé :
+message d'accueil dans la Shell, invite `MonAROS>`, thème « AmigaOS3.x » et tiroir `MonAROS:Perso` pour vos programmes du 68k Trainer.
+
+- La première fois, le disque dur (environ 63 Mo à télécharger, 200 Mo une fois installé) et son Kickstart AROS assorti sont rangés dans la Bibliothèque. Les fois suivantes, il démarre aussitôt, avec vos fichiers.
+- Le disque a son propre profil (A1200, 68030, 8 Mo de Fast, cœur WinUAE 6) : la configuration générale n'est pas modifiée.
+- Le Workbench graphique d'AROS (Wanderer) plante dans les versions nocturnes 68k actuelles : Mon AROS démarre donc dans la Shell. La commande `WANDERER:Wanderer` permet de l'essayer.
+- Il est fabriqué par la compilation GitHub (workflow « Mon AROS », `wasm/monaros/`) à partir de la dernière version nocturne d'AROS pour Amiga 68k publiée sur SourceForge. La personnalisation se trouve dans `wasm/monaros/overlay/`.
+
 ## Jeux WHDLoad
 
 **En un geste** : ouvrez l'archive `.lha` du jeu (**Ouvrir un fichier…** sur l'accueil, ou glissez-la sur la page).

@@ -440,6 +440,10 @@ rep(".tube:fullscreen canvas{object-fit:contain}", """.tube:fullscreen canvas{ob
 .fs-exit svg{width:16px;height:16px}
 .tube:fullscreen .fs-exit,.tube:-webkit-full-screen .fs-exit{display:flex}
 .fs-exit.hide,.fs-bar.hide{opacity:0;pointer-events:none}
+/* Boutons masqués : un petit rond discret en haut à droite les rappelle */
+.fs-handle{display:none;position:absolute;top:6px;right:6px;z-index:6;width:30px;height:30px;padding:0;border-radius:50%;
+  background:rgba(20,24,30,.35);border:1px solid rgba(255,255,255,.3);cursor:pointer;opacity:.45}
+.tube.fs-pinned:fullscreen .fs-handle,.tube.fs-pinned:-webkit-full-screen .fs-handle{display:block}
 .tube.fs-fill:fullscreen canvas,.tube.fs-fill:-webkit-full-screen canvas{object-fit:fill}
 /* Téléphone en paysage : l'écran de l'Amiga tient en entier dans la hauteur, sans défiler */
 @media (orientation:landscape) and (max-height:560px){.monitor{padding:6px 10px 4px}.bezel{padding:6px}
@@ -458,9 +462,19 @@ rep('''$("#btnShot").onclick = () => {''', '''(function fullscreenExit() {
   applyFill();
   /* La barre de touches du plein écran (fsBar) se cache avec le bouton : elle couvrait le haut de l'image de l'Amiga */
   const hideAll = on => { b.classList.toggle("hide", on); const bar = $("#fsBar"); if (bar) bar.classList.toggle("hide", on); };
-  const show = () => { if (!isFs()) return; hideAll(false); clearTimeout(timer); timer = setTimeout(() => hideAll(true), 4000); };
+  /* Masquer : les boutons restent cachés (le toucher ne les rappelle plus) jusqu'au petit rond en haut à droite */
+  let pinned = false;
+  const handle = $("#fsHandle"), hideBtn = $("#fsHide");
+  const pin = on => { pinned = on; t.classList.toggle("fs-pinned", on); };
+  if (hideBtn) hideBtn.addEventListener("click", e => { e.stopPropagation(); pin(true); clearTimeout(timer); hideAll(true); });
+  if (handle) {
+    handle.addEventListener("touchstart", e => { e.stopPropagation(); }, { passive: true });
+    const recall = e => { e.stopPropagation(); e.preventDefault(); pin(false); show(); };
+    handle.addEventListener("touchend", recall); handle.addEventListener("click", recall);
+  }
+  const show = () => { if (!isFs() || pinned) return; hideAll(false); clearTimeout(timer); timer = setTimeout(() => hideAll(true), 4000); };
   const onChange = () => {
-    if (!isFs()) { hideAll(true); try { screen.orientation.unlock(); } catch (e) {} return; }
+    if (!isFs()) { pin(false); hideAll(true); try { screen.orientation.unlock(); } catch (e) {} return; }
     /* Téléphone : l'image de l'Amiga est en largeur, le plein écran passe en paysage (Android ; ignoré ailleurs) */
     if (isTouch && screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {});
     show();
@@ -626,7 +640,9 @@ rep('''<button class="fs-exit" id="fsExit" type="button">''', '''<div class="fs-
           <button class="fsb" data-tap="Escape" type="button">Échap</button>
           <button class="fsb" data-tap="F1" type="button">F1</button>
           <button class="fsb" data-tap="F2" type="button">F2</button>
+          <button class="fsb" id="fsHide" type="button" title="Cacher les boutons : ils ne reviennent plus quand on touche l'écran. Le petit rond en haut à droite les rappelle.">Masquer</button>
         </div>
+        <button class="fs-handle" id="fsHandle" type="button" aria-label="Afficher les boutons du plein écran"></button>
         <div class="vjoy" id="vjoy" hidden>
           <div class="vjoy-stick" id="vjoyStick" aria-label="Manche du joystick"><div class="vjoy-knob" id="vjoyKnob"></div></div>
           <div class="vjoy-fire"><button type="button" data-fire="8" class="vf2" aria-label="Deuxième bouton">2</button><button type="button" data-fire="0" class="vf1">FEU</button></div>
@@ -653,7 +669,7 @@ body:not(.is-touch) [data-vjoy]{display:none}
 .tube > #vkbd{position:absolute;left:0;right:0;bottom:0;z-index:7;margin:0;opacity:.94}""")
 rep("/* Profil par disque */", (APP / "touchctl-puae.js").read_text(encoding="utf-8") + "\n/* Profil par disque */")
 rep('''      <h3>Écran tactile</h3>''', '''      <h3>Jouer sur écran tactile</h3>
-      <p>Le bouton <b>Joystick</b> (sous l'écran, ou dans la barre du plein écran) pose un joystick sur l'écran : le manche à gauche, <b>FEU</b> et un deuxième bouton à droite ; il commande le port joystick de l'Amiga, même en plein écran. En plein écran, une barre en haut à gauche donne aussi le <b>Clavier</b> complet, Espace, Entrée, Échap, F1 et F2, souvent demandés pour lancer un jeu ; elle se cache au bout de 4 secondes (touchez l'écran pour la rappeler). Sur téléphone, le plein écran passe en paysage, et <b>Pleine largeur</b> étire l'image sur toute la largeur (un second appui revient aux proportions de l'Amiga).</p>
+      <p>Le bouton <b>Joystick</b> (sous l'écran, ou dans la barre du plein écran) pose un joystick sur l'écran : le manche à gauche, <b>FEU</b> et un deuxième bouton à droite ; il commande le port joystick de l'Amiga, même en plein écran. En plein écran, une barre en haut à gauche donne aussi le <b>Clavier</b> complet, Espace, Entrée, Échap, F1 et F2, souvent demandés pour lancer un jeu ; elle se cache au bout de 4 secondes (touchez l'écran pour la rappeler). <b>Masquer</b> la cache pour de bon, même quand vous touchez l'écran : un petit rond discret en haut à droite la rappelle. Sur téléphone, le plein écran passe en paysage, et <b>Pleine largeur</b> étire l'image sur toute la largeur (un second appui revient aux proportions de l'Amiga).</p>
       <h3>Écran tactile</h3>''')
 
 # Joystick tactile : zone morte réglable, disposition gaucher, transparence, vibration

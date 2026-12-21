@@ -922,6 +922,22 @@ rep('''      <h3>Modèle</h3>
       <h3>Modèle</h3>
       <div class="opt" data-setting="model">''')
 rep("/* Profil par disque */", (APP / "preset-puae.js").read_text(encoding="utf-8") + "\n/* Profil par disque */")
+rep("/* Profil par disque */", (APP / "kickstudio-puae.js").read_text(encoding="utf-8") + "\n/* Profil par disque */")
+rep("</style>", """.ks{display:flex;flex-direction:column;gap:8px}
+.ks-top select{max-width:100%}
+.ks-info{margin:0;font-size:13px}
+.ks-table{max-height:46vh;overflow:auto;border:1px solid #888;background:rgba(255,255,255,.35)}
+.ks-table table{border-collapse:collapse;width:100%;font-size:13px}
+.ks-table th,.ks-table td{padding:2px 6px;text-align:left;white-space:nowrap;border-bottom:1px solid rgba(0,0,0,.12)}
+.ks-table th{position:sticky;top:0;background:#bbb}
+.ks-table tr.off td{opacity:.5;text-decoration:line-through}
+.ks-table tr.off td:first-child{text-decoration:none;opacity:1}
+.ks-table input[type=number]{width:4.5em}
+.ks-btns{display:flex;flex-wrap:wrap;gap:6px}
+.ks-log{margin:0;padding-left:20px;font-size:13px}
+.ks-help{font-size:13px}
+.ks-help ul{padding-left:20px;margin:6px 0}
+</style>""")
 rep("</style>", """.preset-box{display:flex;flex-wrap:wrap;gap:8px}
 .preset-box .gad{flex:1 1 220px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;white-space:normal;height:auto;padding:8px 10px}
 .preset-box .gad small{font-size:12px;opacity:.8;font-weight:normal}

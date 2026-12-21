@@ -631,6 +631,9 @@ body.is-off #btnTurbo{display:none!important}
 .ks-btns{display:flex;flex-wrap:wrap;gap:6px}
 .ks-log{margin:0;padding-left:20px;font-size:13px}
 .ks-help{font-size:13px}
+.ks-ecran{font-size:13px}
+.ks-ecran label,.ks-name{display:flex;gap:6px;align-items:center;margin:3px 0}
+.ks-ecran input,.ks-name input{flex:1;min-width:0;max-width:22em}
 .ks-help ul{padding-left:20px;margin:6px 0}
 .preset-box{display:flex;flex-wrap:wrap;gap:8px}
 .preset-box .gad{flex:1 1 220px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;white-space:normal;height:auto;padding:8px 10px}
@@ -935,7 +938,7 @@ body.mode-integre .bezel{padding:8px!important}
     Vos fichiers restent dans ce navigateur (stockage local) et ne sont envoyés nulle part.
     <br>Aussi en application, sur le même cœur : <a href="https://github.com/laurent-67370/amiga1200-android/releases/tag/dev" rel="noopener" target="_blank">Android</a> et <a href="https://github.com/laurent-67370/amiga1200-mac/releases/tag/dev" rel="noopener" target="_blank">Mac</a> (avec JIT), <a href="https://github.com/laurent-67370/amiga1200-pc/releases/tag/dev" rel="noopener" target="_blank">Windows et Linux</a>.
     <br><a href="sae/">Ancienne version (cœur SAE)</a>, conservée pour comparer : elle partage la même Bibliothèque.
-    <br><b>Version du site : 21/12/2026 12:05 (f2c1a1d)</b> (heure de Paris).
+    <br><b>Version du site : 21/12/2026 12:12 (cc3821e)</b> (heure de Paris).
   </p>
 </main>
 
@@ -6102,7 +6105,7 @@ let uxDrivesRefresh = () => {};
   if (body && !body.querySelector(".ux-keys")) {
     const k = s => '<span class="kbd">' + s + "</span>";
     const sec = document.createElement("div"); sec.className = "ux-keys";
-    sec.innerHTML = '<p class="hint" id="siteVersion">Version du site : 21/12/2026 12:05 (f2c1a1d) (heure de Paris). Après une mise à jour, rechargez la page : ce numéro doit changer.</p>' + "<h3>Où trouver quoi</h3><p><b>Machine</b> : allumer, réinitialiser, pause, <b>Turbo</b> (chargements accélérés, sans le son). <b>Jeux et fichiers</b> : la Bibliothèque (disquettes, disques durs, jeux WHDLoad, CD, Kickstart) et les Sauvegardes d'état. <b>Écran et son</b> : plein écran, capture, son. <b>Configuration</b> : tous les réglages de l'émulateur, rangés comme dans Amiberry ; un réglage se retrouve avec la recherche en haut à gauche. Sous la barre, les lecteurs : <b>Insérer</b> et <b>Éjecter</b> une disquette, <b>Brancher</b> et <b>Débrancher</b> un disque dur.</p>"
+    sec.innerHTML = '<p class="hint" id="siteVersion">Version du site : 21/12/2026 12:12 (cc3821e) (heure de Paris). Après une mise à jour, rechargez la page : ce numéro doit changer.</p>' + "<h3>Où trouver quoi</h3><p><b>Machine</b> : allumer, réinitialiser, pause, <b>Turbo</b> (chargements accélérés, sans le son). <b>Jeux et fichiers</b> : la Bibliothèque (disquettes, disques durs, jeux WHDLoad, CD, Kickstart) et les Sauvegardes d'état. <b>Écran et son</b> : plein écran, capture, son. <b>Configuration</b> : tous les réglages de l'émulateur, rangés comme dans Amiberry ; un réglage se retrouve avec la recherche en haut à gauche. Sous la barre, les lecteurs : <b>Insérer</b> et <b>Éjecter</b> une disquette, <b>Brancher</b> et <b>Débrancher</b> un disque dur.</p>"
       + "<h3>Quatre lecteurs de disquettes</h3><p>DF0: (interne) et trois lecteurs externes, DF1: à DF3: (DF2: et DF3: se déplient sous les lecteurs). Pour un jeu sur plusieurs disquettes, choisissez-les ou glissez-les <b>ensemble</b> (Insérer…, Ouvrir un fichier…, ou une archive .zip) : Disk 1 va dans DF0:, Disk 2 dans DF1:, etc., dans l'ordre des noms. DF2: et DF3: existent dès qu'une disquette y est placée à l'allumage ; sinon l'Amiga n'a que deux lecteurs, ce que certains jeux préfèrent. Les jeux qui savent lire plusieurs lecteurs ne demandent alors plus de changer de disquette. Les disquettes d'un même jeu (« Disk 1 », « Disk 2 »…) n'ont qu'une vignette à l'accueil, qui démarre sur la première ; pendant la partie, le bouton <b>Disquette suivante</b> (sous l'écran, et dans la barre du plein écran) met la suivante dans DF0:.</p>"
       + "<h3>Raccourcis clavier</h3><p>" + k("F12") + " ouvre ou ferme la Configuration (l'Amiga se met en pause). "
       + k("Ctrl") + "+" + k("Maj") + "+" + k("S") + " sauvegarde la partie dans l'emplacement 1, " + k("Ctrl") + "+" + k("Maj") + "+" + k("R") + " la reprend. " + k("Ctrl") + "+" + k("Maj") + "+" + k("→") + " active ou arrête le Turbo. "
@@ -7418,27 +7421,55 @@ function ksSetPri(off, v) {
   if (!m || m.pri === v) return;
   KS.rom[off + 13] = v & 255; ksChange("Priorité de " + m.name + " : " + m.pri + " → " + v);
 }
-function ksAddFile(file) {
-  file.arrayBuffer().then(buf => {
-    try {
-      const hunks = ksParseHunks(new Uint8Array(buf)), mods = ksMods(), free = ksFree(KS.rom, mods);
-      const need = hunks.reduce((s, x) => s + ((Math.max(x.size, x.data ? x.data.length : 0) + 3) & ~3), 0);
-      if (need > free.len) throw new Error("il faut " + need + " octets, il en reste " + free.len + " de libres dans la ROM (désactiver un module ne libère pas sa place)");
-      const blob = ksPlace(hunks, KS.base + free.off);
-      const found = ksScan(blob, KS.base + free.off);
-      if (!found.length) throw new Error("aucune étiquette RomTag : ce fichier n'est pas un module résident");
-      KS.rom.set(blob, free.off);
-      const m = found[0], old = mods.filter(x => x.on && x.name === m.name);
-      let txt = "Ajouté : " + (m.id || m.name) + " (" + need + " octets à " + ksHex(KS.base + free.off) + ")";
-      if (old.length) txt += old.some(x => x.ver > m.ver) ? " — attention : la ROM contient une version plus récente, exec gardera l'ancienne" : " — remplace la version " + old.map(x => x.ver).join(", ");
-      ksChange(txt);
-    } catch (e) { toast(file.name + " : " + e.message, true); }
+function ksAddBytes(u8, what, patch) {
+  try {
+    const hunks = ksParseHunks(u8), mods = ksMods(), free = ksFree(KS.rom, mods);
+    if (patch) patch(hunks);
+    const need = hunks.reduce((s, x) => s + ((Math.max(x.size, x.data ? x.data.length : 0) + 3) & ~3), 0);
+    if (need > free.len) throw new Error("il faut " + need + " octets, il en reste " + free.len + " de libres dans la ROM : désactivez puis retirez un module dont vous n'avez pas besoin");
+    const blob = ksPlace(hunks, KS.base + free.off);
+    const found = ksScan(blob, KS.base + free.off);
+    if (!found.length) throw new Error("aucune étiquette RomTag : ce fichier n'est pas un module résident");
+    KS.rom.set(blob, free.off);
+    const m = found[0], old = mods.filter(x => x.on && x.name === m.name);
+    let txt = "Ajouté : " + (m.id || m.name) + " (" + need + " octets à " + ksHex(KS.base + free.off) + ")";
+    if (old.length) txt += old.some(x => x.ver >= m.ver) ? " — attention : la ROM contient déjà ce module en version égale ou plus récente, désactivez l'ancien" : " — remplace la version " + old.map(x => x.ver).join(", ");
+    ksChange(txt);
+    return true;
+  } catch (e) { toast(what + " : " + e.message, true); return false; }
+}
+function ksAddFile(file) { file.arrayBuffer().then(buf => ksAddBytes(new Uint8Array(buf), file.name)); }
+/* Retirer un module désactivé : sa place (de l'étiquette à rt_EndSkip) redevient libre ($FF) */
+function ksRemove(off) {
+  const m = ksMods().find(x => x.off === off); if (!m || m.on) return;
+  if (!(m.end > m.addr && m.end <= KS.base + KS.rom.length - 32)) { toast(m.name + " : sa fin (rt_EndSkip) n'est pas fiable, il reste en place.", true); return; }
+  if (!confirm("Retirer " + m.name + " de la ROM ? Ses " + (m.end - m.addr) + " octets deviennent libres pour d'autres modules.")) return;
+  KS.rom.fill(0xFF, m.off, m.end - KS.base);
+  ksChange("Retiré : " + m.name + " (" + (m.end - m.addr) + " octets libérés)");
+}
+
+/* Écran de démarrage d'exemple (wasm/app/kickstart/ecran-demarrage.s, assemblé par le 68k Trainer) : ses quatre
+   lignes de texte sont des fiches de 32 octets (couleur, ordonnée, 30 caractères) qu'on remplace avant l'ajout */
+const KS_ECRAN = "AAAD8wAAAAAAAAABAAAAAAAAAAAAAAC9AAAD6QAAAL1K/AAAAAAAAALyAQEA2AAAAr4AAALOAAAAGkjnPz4oTkP6AotwAE6u/dgmQEqAZwABRiA8AABSjCI8AAEAAk6u/zoqQEqAZwABJixLQe1QZHACIjwAAAFAJDwAAAEATq7+eitNUGxB7SgAK0hQcEPtUABOrv86Qe1QZCtIUARD7VAAIGsAmk6u/75wAXgQLDwAAAEvYQAA6HAAeBQsPAAAASthAADaRfoBhHgAGBpnDnoAGhphAADkReoAHmDsQfoBOEPtUIxwDCLYUcj//CANdHB2ATIC0kEywUhAMsBUQTLBSEAywNC8AAAoAFRCUcv/5CI8LAH//nQAIsEy/AGAMALkSDYC5kvhS4BDMsDSvAQAAABSQrR8ADJm3nD+IoBB+QDf8ABhAACqQ+1QjCFJAIAxQACIMXyDgACWPjwAx2EAAJAIOQAGAL/gAWcEUc//8GEAAH4hawAmAIAxQACIIk0gPAAAUowsTE6u/y4iSyxMTq7+YkzffPxwAE51Q+1QAE6u/qpD7VAAIAQiBCQGJgaWfABATu7+zkPtUAAgBE6u/qogSnb/UoNKGGb6IDwAAAFAIgPniZCB4ogiBUPtUABOrv8QQ+1QACBKIANO7v/EICgABMC8AAH/ALC8AAEvAGbuICgABMC8AAH/ALC8AAEvAGfuTnUB/AAAAI4sgQCQLMEAkgA4AJQA0AEAIgABAgAAAQQAAAEIAAABCgAAAYIPgAGED/8BhgWvA0ZBTUlHQSAxMjAwAAAAAAAAAAAAAAAAAAAAAAAAAAACZEtpY2tzdGFydCAzLjIgYmlzAAAAAAAAAAAAAAAAAAKWRGVtYXJyYWdlLi4uAAAAAAAAAAAAAAAAAAAAAAAAAchCb3V0b24gZ2F1Y2hlIDogcGFzc2VyAAAAAAAAAAAAZ3JhcGhpY3MubGlicmFyeQBlY3Jhbi5kZW1hcnJhZ2UAZWNyYW4uZGVtYXJyYWdlIDEuMCAoMjEuMTIuMjAyNikNCgAATnEAAAPsAAAABQAAAAAAAAACAAAABgAAAA4AAAASAAAAFgAAAAAAAAPy";
+function ksAddEcran() {
+  const vals = [...$$("#abKick [data-ks-txt]")].map(i => i.value);
+  const u8 = Uint8Array.from(atob(KS_ECRAN), c => c.charCodeAt(0));
+  ksAddBytes(u8, "Écran de démarrage", hunks => {
+    const d = hunks[0].data, mark = [3, 70, 65, 77, 73, 71, 65]; /* 3, 70, "AMIGA" */
+    let at = -1;
+    for (let i = 0; i < d.length - 7 && at < 0; i++) if (mark.every((v, k) => d[i + k] === v)) at = i;
+    if (at < 0) throw new Error("textes introuvables");
+    vals.forEach((t, k) => {
+      const r = at + k * 32 + 2; d.fill(0, r, r + 30);
+      [...t.slice(0, 29)].forEach((c, j) => { d[r + j] = c.charCodeAt(0) < 256 ? c.charCodeAt(0) : 63; });
+    });
   });
 }
 async function ksSave(boot) {
   if (!KS.rom) return;
   const u8 = KS.rom.slice(); ksFixSum(u8);
-  const base = (KS.src.label || KS.src.name).replace(/\s*\(perso[^)]*\)\s*$/, "");
+  const typed = ($("#ksName") && $("#ksName").value.trim()) || "";
+  const base = typed || (KS.src.label || KS.src.name).replace(/\s*\(perso[^)]*\)\s*$/, "");
   const name = base + " (perso " + new Date().toLocaleDateString("fr-FR") + ")";
   const rec = { id: newId(), kind: "rom", name: name.replace(/[\\/:*?"<>|]/g, "-") + ".rom", label: name, size: u8.length, blob: new Blob([u8]),
     crc: crc32u8(u8), added: Date.now(), kickVer: kickVersion(u8), custom: { from: KS.src.id, log: KS.log.slice(), aros: KS.src.id === "aros" || !!(KS.src.custom && KS.src.custom.aros) } };
@@ -7482,11 +7513,16 @@ async function kickRender() {
     KS.free = free;
     html += `<p class="ks-info">${KS.rom.length / 1024} Ko à ${ksHex(KS.base)} · ${v ? "version " + v[0] + "." + v[1] + " · " : ""}${mods.length} modules · `
       + (sum === 0xFFFFFFFF ? "somme de contrôle correcte" : "somme de contrôle " + (KS.log.length ? "à recalculer (automatique à l'enregistrement)" : "incorrecte")) + ` · espace libre : ${(free.len / 1024).toFixed(1)} Ko</p>`;
-    html += `<div class="ks-table"><table><thead><tr><th>Actif</th><th>Module</th><th>Version</th><th>Type</th><th>Priorité</th><th>Taille</th><th>Adresse</th></tr></thead><tbody>`
+    html += `<div class="ks-table"><table><thead><tr><th>Actif</th><th>Module</th><th>Version</th><th>Type</th><th>Priorité</th><th>Taille</th><th>Adresse</th><th></th></tr></thead><tbody>`
       + mods.map(m => `<tr class="${m.on ? "" : "off"}" title="${ksEsc(m.id)}"><td><input type="checkbox" data-ks-on="${m.off}"${m.on ? " checked" : ""}></td>`
         + `<td>${ksEsc(m.name || "?")}</td><td>${m.ver}</td><td>${KS_TYPES[m.type] || m.type}</td>`
-        + `<td><input type="number" min="-128" max="127" value="${m.pri}" data-ks-pri="${m.off}"></td><td>${(m.size / 1024).toFixed(1)} Ko</td><td>${ksHex(m.addr)}</td></tr>`).join("")
+        + `<td><input type="number" min="-128" max="127" value="${m.pri}" data-ks-pri="${m.off}"></td><td>${(m.size / 1024).toFixed(1)} Ko</td><td>${ksHex(m.addr)}</td><td>${m.on ? "" : `<button type="button" class="gad small" data-ks-rm="${m.off}">Retirer</button>`}</td></tr>`).join("")
       + `</tbody></table></div>`;
+    html += `<details class="ks-ecran"><summary>Écran de démarrage personnel</summary>
+      <p class="hint">Un module de 830 octets qui affiche votre écran 4 secondes juste avant « insérez une disquette » (bouton gauche de la souris : passer). Source à modifier dans le 68k Trainer : wasm/app/kickstart/ecran-demarrage.s.</p>
+      ${["AMIGA 1200", "Kickstart 3.2 bis", "Demarrage...", "Bouton gauche : passer"].map((t, k) => `<label>${["Titre", "Ligne 2", "Ligne 3", "Ligne 4"][k]} <input type="text" maxlength="29" data-ks-txt value="${t}"></label>`).join("")}
+      <button type="button" class="gad" data-ks="ecran">Ajouter l'écran de démarrage</button></details>
+      <label class="ks-name">Nom de ma ROM <input type="text" id="ksName" maxlength="60" placeholder="${ksEsc((KS.src.label || KS.src.name).replace(/\s*\(perso[^)]*\)\s*$/, ""))}" value="${ksEsc(KS.name || "")}"></label>`;
     html += `<div class="ks-btns">
       <button type="button" class="gad" data-ks="add">Ajouter un module…</button>
       <button type="button" class="gad" data-ks="reset"${KS.log.length ? "" : " disabled"}>Annuler les modifications</button>
@@ -7526,8 +7562,10 @@ async function kickRender() {
     }
     if (t.dataset.ksOn) ksToggle(+t.dataset.ksOn);
     if (t.dataset.ksPri) ksSetPri(+t.dataset.ksPri, t.value);
+    if (t.id === "ksName") KS.name = t.value;
   });
   box.addEventListener("click", e => {
+    const rm = e.target.closest("[data-ks-rm]"); if (rm) return ksRemove(+rm.dataset.ksRm);
     const b = e.target.closest("[data-ks]"); if (!b || b.disabled) return;
     const k = b.dataset.ks;
     if (k === "add") pickFile("", ksAddFile);
@@ -7536,6 +7574,7 @@ async function kickRender() {
     else if (k === "boot") ksSave(true);
     else if (k === "rom") ksExport(false);
     else if (k === "eprom") ksExport(true);
+    else if (k === "ecran") ksAddEcran();
   });
 }
 

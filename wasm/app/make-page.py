@@ -909,6 +909,26 @@ rep('''  if (sessionStorage.getItem("a1200.autostart")) { sessionStorage.removeI
   trainerPret();''')
 
 # Débogueur 68000 (cœur WinUAE 6, F12) : avant le mode simple, qui ajoute son bouton à sa barre
+# Préréglages « Matériel d'origine » / « Amiga amélioré » (en tête des réglages, panneau Démarrage rapide)
+rep('''      <h3>Modèle</h3>
+      <div class="opt" data-setting="model">''', '''      <h3>Préréglage</h3>
+      <div class="opt preset-box" id="presetBox">
+        <button type="button" class="gad" data-preset="orig" aria-pressed="false"><b>Matériel d'origine</b><small>Processeur d'origine au cycle près, sans extension, Kickstart 1.3 (A500) ou 3.1 (A1200)</small></button>
+        <button type="button" class="gad" data-preset="plus" aria-pressed="false"><b>Amiga amélioré</b><small>Kickstart le plus récent, 68030 + 8 Mo de Fast (A1200), processeur rapide, lecteurs turbo</small></button>
+      </div>
+      <p class="hint" id="presetState"></p>
+      <p class="hint">Pour comparer un jeu ou une démo sur la machine d'usine et sur une machine modernisée. La plupart des jeux et démos prennent le matériel en direct et ignorent le Kickstart ; ce qui casse le plus souvent, c'est la vitesse du processeur. Le Kickstart n'est changé que s'il y en a un qui convient dans la Bibliothèque. « Matériel d'origine » est au cycle près : plus fidèle, mais plus gourmand.</p>
+
+      <h3>Modèle</h3>
+      <div class="opt" data-setting="model">''')
+rep("/* Profil par disque */", (APP / "preset-puae.js").read_text(encoding="utf-8") + "\n/* Profil par disque */")
+rep("</style>", """.preset-box{display:flex;flex-wrap:wrap;gap:8px}
+.preset-box .gad{flex:1 1 220px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;white-space:normal;height:auto;padding:8px 10px}
+.preset-box .gad small{font-size:12px;opacity:.8;font-weight:normal}
+#presetBox .gad{background:#aaa;color:#000}
+#presetBox .gad[aria-pressed=true]{background:var(--wb-blue);color:#fff}
+#presetBox .gad[disabled]{opacity:.5}
+</style>""")
 rep("/* Profil par disque */", (APP / "debug-puae.js").read_text(encoding="utf-8") + "\n/* Profil par disque */")
 rep("</style>", (APP / "debug-puae.css").read_text(encoding="utf-8") + "</style>")
 

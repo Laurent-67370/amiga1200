@@ -36,7 +36,7 @@ const abSvg = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${AB_IC
 /* Panneaux : groupe, icône, « simple » (visible sans les réglages experts), hôte(s) et sections des réglages */
 const AB_PANELS = [
   { id: "play", label: "Jouer", group: "Général", icon: "play", simple: true, hosts: ["idle"] },
-  { id: "quick", label: "Démarrage rapide", group: "Général", icon: "rocket", hosts: ["settings"], secs: ["Modèle"] },
+  { id: "quick", label: "Démarrage rapide", group: "Général", icon: "rocket", hosts: ["settings"], secs: ["Préréglage", "Modèle"] },
   { id: "configs", label: "Configurations", group: "Général", icon: "file", simple: true, hosts: ["configs"] },
   { id: "library", label: "Bibliothèque", group: "Général", icon: "folder", simple: true, hosts: ["lib"] },
   { id: "whdload", label: "WHDLoad", group: "Général", icon: "download", hosts: ["settings"], secs: ["Jeux WHDLoad"] },

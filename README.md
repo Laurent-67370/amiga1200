@@ -143,6 +143,18 @@ WinUAE 6. C'est le débogueur de WinUAE, affiché sous l'écran :
   mémoire (`w`), recherche, saut jusqu'à un RTS (`fi`)… Adresses en hexadécimal (`40000`, ou `pc`).
 - Fermer le panneau (ou Maj+F12) referme le débogueur et l'Amiga repart ; réinitialiser ou éteindre le referme aussi.
 
+### Matériel d'origine / Amiga amélioré
+
+Dans la configuration (F12), panneau **Démarrage rapide**, deux préréglages d'un clic pour comparer un jeu ou une démo
+sur la machine d'usine et sur une machine modernisée :
+
+- **Matériel d'origine** : processeur d'origine au cycle près, aucune extension, lecteurs à vitesse réelle ; Kickstart
+  1.3 (A500) ou 3.0 / 3.1 (A1200) s'il est dans la Bibliothèque.
+- **Amiga amélioré** : Kickstart le plus récent de la Bibliothèque (3.1.4, 3.2…), 68030 + FPU et 8 Mo de Fast sur
+  l'A1200 (8 Mo de Fast sur l'A500), processeur rapide, lecteurs turbo.
+
+Le préréglage en cours est indiqué ; toucher un réglage à la main repasse en « personnalisé ».
+
 ## Jeux WHDLoad
 
 **En un geste** : ouvrez l'archive `.lha` du jeu (**Ouvrir un fichier…** sur l'accueil, ou glissez-la sur la page).

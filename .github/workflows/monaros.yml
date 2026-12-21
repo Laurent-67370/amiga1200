@@ -28,7 +28,7 @@ jobs:
         with:
           node-version: 22
       - name: Outils
-        run: pip install pycdlib
+        run: python3 -m pip install --user pycdlib && python3 -P -c "import pycdlib"
       - name: Fabriquer Mon AROS
         run: wasm/monaros/build.sh wasm/dist/monaros "${{ github.event.inputs.version }}"
       - name: Publier

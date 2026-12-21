@@ -23,10 +23,10 @@ mkdir "$WORK/zip" && unzip -q "$WORK/iso.zip" -d "$WORK/zip"
 ISO="$(find "$WORK/zip" -name '*.iso' | head -1)"
 
 # Système (sans Developer, 200 Mo de sources et d'outils)
-python3 -I wasm/monaros/isoext.py "$ISO" "$WORK/sys" Developer
+python3 -P wasm/monaros/isoext.py "$ISO" "$WORK/sys" Developer
 rm -f "$WORK/sys/Developer.info"
 # Wanderer (le Workbench d'AROS) plante dans les versions nocturnes 68k actuelles : démarrage dans la Shell
-python3 -I - "$WORK/sys/S/Startup-Sequence" <<'EOF'
+python3 -P - "$WORK/sys/S/Startup-Sequence" <<'EOF'
 import sys
 p = sys.argv[1]; s = open(p, encoding='latin1').read()
 i = s.find('If EXISTS "WANDERER:Wanderer"')

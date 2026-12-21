@@ -938,7 +938,7 @@ body.mode-integre .bezel{padding:8px!important}
     Vos fichiers restent dans ce navigateur (stockage local) et ne sont envoyés nulle part.
     <br>Aussi en application, sur le même cœur : <a href="https://github.com/laurent-67370/amiga1200-android/releases/tag/dev" rel="noopener" target="_blank">Android</a> et <a href="https://github.com/laurent-67370/amiga1200-mac/releases/tag/dev" rel="noopener" target="_blank">Mac</a> (avec JIT), <a href="https://github.com/laurent-67370/amiga1200-pc/releases/tag/dev" rel="noopener" target="_blank">Windows et Linux</a>.
     <br><a href="sae/">Ancienne version (cœur SAE)</a>, conservée pour comparer : elle partage la même Bibliothèque.
-    <br><b>Version du site : 21/12/2026 12:41 (6f95414)</b> (heure de Paris).
+    <br><b>Version du site : 21/12/2026 13:42 (2e07399)</b> (heure de Paris).
   </p>
 </main>
 
@@ -1496,7 +1496,7 @@ async function bootProfileRec() {
 async function effectiveSettings() {
   const e = Object.assign({}, S);
   const r = await bootProfileRec();
-  if (r) { for (const k of PROFILE_KEYS) if (r.profile[k] !== undefined) e[k] = r.profile[k]; e._profile = r.name.replace(/\.(adf|dms|hdf)$/i, ""); }
+  if (r) { for (const k of PROFILE_KEYS) if (r.profile[k] !== undefined) e[k] = r.profile[k]; e._profile = r.name.replace(/\.(adf|dms|hdf)$/i, ""); if (r.kick) e._kick = r.kick; }
   return e;
 }
 
@@ -1693,10 +1693,11 @@ async function powerOn() {
     /* Cœur : celui de la sauvegarde reprise, sinon celui des réglages */
     E.core = resume ? E.core || "puae" : S.core || "winuae6"; /* une sauvegarde sans cœur noté date de PUAE */
     if (instJob) E.core = "winuae6";
+    if (E._kick && !resume && !cd) E.core = "winuae6"; /* disque livré avec son Kickstart (Mon AROS) : essayé avec WinUAE 6 */
     if (whdGame && whdGame.whdArgs) E.core = "winuae6"; /* programme lancé par GenericKick : options de WHDLoad, sur WinUAE 6 */
     if ((WINUAE_ONLY.has(model) || cdtv) && E.core !== "winuae6") { E.core = "winuae6"; toast(MODELS[cdtv ? "cdtv" : model].name + " : allumé avec le cœur WinUAE 6 (PUAE ne l'émule pas)."); }
     const amb = E.core === "winuae6";
-    let romId = cd ? (cdtv ? (resume ? resume.ctx.rom : await romForModel("cdtv")) : cdRoms.id) : resume ? resume.ctx.rom : a500 ? await romFor500() : WINUAE_ONLY.has(model) ? await romForModel(model) : S.romId;
+    let romId = cd ? (cdtv ? (resume ? resume.ctx.rom : await romForModel("cdtv")) : cdRoms.id) : resume ? resume.ctx.rom : E._kick ? E._kick : a500 ? await romFor500() : WINUAE_ONLY.has(model) ? await romForModel(model) : S.romId;
     /* Jeu WHDLoad ou installation : il faut un Kickstart 2.04 ou plus récent (le script de démarrage et WHDLoad
        l'utilisent ; le jeu, lui, retrouve son 1.3 par les Kickstart de WHDLoad) */
     if ((whd || instJob) && !resume && romId !== "aros") {
@@ -1724,7 +1725,7 @@ async function powerOn() {
       const r = await DB.get(romId);
       if (cd && !cdtv) kick = cdRoms.main;
       else if (r) kick = new Uint8Array(await r.blob.arrayBuffer());
-      if (r && r.custom && r.custom.aros) arosExt = await fetchGz("aros-ext.bin.gz"); /* AROS personnalisé (Atelier Kickstart) : avec son extension */
+      if (r && r.custom && r.custom.aros) arosExt = await fetchGz(r.custom.ext || "aros-ext.bin.gz"); /* AROS personnalisé (Atelier Kickstart) : avec son extension */
       else if (resume) throw new Error("le Kickstart de cette sauvegarde n'est plus dans la Bibliothèque");
       else if (romId === S.romId) { S.romId = "aros"; saveSettings(); }
       if (kick && S.keyId) { const k = await DB.get(S.keyId); if (k) key = new Uint8Array(await k.blob.arrayBuffer()); }
@@ -6105,7 +6106,7 @@ let uxDrivesRefresh = () => {};
   if (body && !body.querySelector(".ux-keys")) {
     const k = s => '<span class="kbd">' + s + "</span>";
     const sec = document.createElement("div"); sec.className = "ux-keys";
-    sec.innerHTML = '<p class="hint" id="siteVersion">Version du site : 21/12/2026 12:41 (6f95414) (heure de Paris). Après une mise à jour, rechargez la page : ce numéro doit changer.</p>' + "<h3>Où trouver quoi</h3><p><b>Machine</b> : allumer, réinitialiser, pause, <b>Turbo</b> (chargements accélérés, sans le son). <b>Jeux et fichiers</b> : la Bibliothèque (disquettes, disques durs, jeux WHDLoad, CD, Kickstart) et les Sauvegardes d'état. <b>Écran et son</b> : plein écran, capture, son. <b>Configuration</b> : tous les réglages de l'émulateur, rangés comme dans Amiberry ; un réglage se retrouve avec la recherche en haut à gauche. Sous la barre, les lecteurs : <b>Insérer</b> et <b>Éjecter</b> une disquette, <b>Brancher</b> et <b>Débrancher</b> un disque dur.</p>"
+    sec.innerHTML = '<p class="hint" id="siteVersion">Version du site : 21/12/2026 13:42 (2e07399) (heure de Paris). Après une mise à jour, rechargez la page : ce numéro doit changer.</p>' + "<h3>Où trouver quoi</h3><p><b>Machine</b> : allumer, réinitialiser, pause, <b>Turbo</b> (chargements accélérés, sans le son). <b>Jeux et fichiers</b> : la Bibliothèque (disquettes, disques durs, jeux WHDLoad, CD, Kickstart) et les Sauvegardes d'état. <b>Écran et son</b> : plein écran, capture, son. <b>Configuration</b> : tous les réglages de l'émulateur, rangés comme dans Amiberry ; un réglage se retrouve avec la recherche en haut à gauche. Sous la barre, les lecteurs : <b>Insérer</b> et <b>Éjecter</b> une disquette, <b>Brancher</b> et <b>Débrancher</b> un disque dur.</p>"
       + "<h3>Quatre lecteurs de disquettes</h3><p>DF0: (interne) et trois lecteurs externes, DF1: à DF3: (DF2: et DF3: se déplient sous les lecteurs). Pour un jeu sur plusieurs disquettes, choisissez-les ou glissez-les <b>ensemble</b> (Insérer…, Ouvrir un fichier…, ou une archive .zip) : Disk 1 va dans DF0:, Disk 2 dans DF1:, etc., dans l'ordre des noms. DF2: et DF3: existent dès qu'une disquette y est placée à l'allumage ; sinon l'Amiga n'a que deux lecteurs, ce que certains jeux préfèrent. Les jeux qui savent lire plusieurs lecteurs ne demandent alors plus de changer de disquette. Les disquettes d'un même jeu (« Disk 1 », « Disk 2 »…) n'ont qu'une vignette à l'accueil, qui démarre sur la première ; pendant la partie, le bouton <b>Disquette suivante</b> (sous l'écran, et dans la barre du plein écran) met la suivante dans DF0:.</p>"
       + "<h3>Raccourcis clavier</h3><p>" + k("F12") + " ouvre ou ferme la Configuration (l'Amiga se met en pause). "
       + k("Ctrl") + "+" + k("Maj") + "+" + k("S") + " sauvegarde la partie dans l'emplacement 1, " + k("Ctrl") + "+" + k("Maj") + "+" + k("R") + " la reprend. " + k("Ctrl") + "+" + k("Maj") + "+" + k("→") + " active ou arrête le Turbo. "
@@ -7472,7 +7473,7 @@ async function ksSave(boot) {
   const base = typed || (KS.src.label || KS.src.name).replace(/\s*\(perso[^)]*\)\s*$/, "");
   const name = base + " (perso " + new Date().toLocaleDateString("fr-FR") + ")";
   const rec = { id: newId(), kind: "rom", name: name.replace(/[\\/:*?"<>|]/g, "-") + ".rom", label: name, size: u8.length, blob: new Blob([u8]),
-    crc: crc32u8(u8), added: Date.now(), kickVer: kickVersion(u8), custom: { from: KS.src.id, log: KS.log.slice(), aros: KS.src.id === "aros" || !!(KS.src.custom && KS.src.custom.aros) } };
+    crc: crc32u8(u8), added: Date.now(), kickVer: kickVersion(u8), custom: { from: KS.src.id, log: KS.log.slice(), aros: KS.src.id === "aros" || !!(KS.src.custom && KS.src.custom.aros), ext: KS.src.custom && KS.src.custom.ext } };
   await DB.put(rec);
   if (u8.length === 262144) S.romId500 = rec.id; else S.romId = rec.id;
   saveSettings();
@@ -7577,6 +7578,73 @@ async function kickRender() {
     else if (k === "ecran") ksAddEcran();
   });
 }
+
+
+/* =========================================================
+   Mon AROS : AROS libre personnalisé (message d'accueil, tiroir Perso, thème AmigaOS3.x),
+   fabriqué par la compilation GitHub (wasm/monaros) et publié dans monaros/.
+   Un clic : téléchargement la première fois (rangé dans la Bibliothèque), puis démarrage.
+   ========================================================= */
+const MONAROS = "monaros/";
+async function monArosInfo() {
+  try { const r = await fetch(MONAROS + "version.json", { cache: "no-cache" }); return r.ok ? await r.json() : null; }
+  catch (e) { return null; }
+}
+/* Téléchargement d'un fichier .gz avec progression (le disque fait plusieurs dizaines de Mo) */
+async function monArosFetch(url, onPct) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error("fichier " + url + " introuvable (" + r.status + ")");
+  const total = +r.headers.get("content-length") || 0;
+  let got = 0;
+  const count = new TransformStream({ transform(ch, c) { got += ch.length; if (total && onPct) onPct(Math.min(99, Math.floor(got * 100 / total))); c.enqueue(ch); } });
+  return new Uint8Array(await new Response(r.body.pipeThrough(count).pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+}
+let monArosBusy = false;
+async function monArosStart() {
+  if (running || starting || monArosBusy) return;
+  const btn = $("#lMonAros");
+  const info = await monArosInfo();
+  if (!info) { toast("Mon AROS n'est pas encore publié sur ce site.", true); return; }
+  const all = await DB.all();
+  let rom = all.find(r => r.kind === "rom" && r.monaros === info.version);
+  let hd = all.find(r => r.kind === "hdf" && r.monaros === info.version);
+  monArosBusy = true;
+  const label = btn ? btn.textContent : "";
+  try {
+    if (!hd) {
+      if (!confirm("Télécharger Mon AROS (" + info.mo + " Mo) ?\n\nIl sera rangé dans la Bibliothèque comme un disque dur : vos fichiers y restent d'une fois sur l'autre.")) return;
+      if (all.some(r => r.kind === "hdf" && r.monaros)) toast("Nouvelle version de Mon AROS : l'ancienne reste dans la Bibliothèque, avec vos fichiers.");
+    }
+    if (!rom) {
+      const u8 = await monArosFetch(MONAROS + "rom.bin.gz");
+      rom = { id: newId(), kind: "rom", name: "Mon AROS " + info.version + ".rom", size: u8.length, blob: new Blob([u8]), crc: crc32u8(u8), added: Date.now(),
+        label: "AROS de Mon AROS (" + info.version + ")", kickVer: kickVersion(u8), custom: { aros: true, ext: MONAROS + "ext.bin.gz" }, monaros: info.version };
+      await DB.put(rom);
+    }
+    if (!hd) {
+      toast("Téléchargement de Mon AROS…");
+      const u8 = await monArosFetch(MONAROS + "disque.hdf.gz", p => { if (btn) btn.textContent = "Mon AROS " + p + " %"; });
+      if (btn) btn.textContent = "Rangement…";
+      hd = { id: newId(), kind: "hdf", name: "Mon AROS.hdf", size: u8.length, blob: new Blob([u8]), crc: crc32u8(u8), added: Date.now(),
+        profile: { model: "a1200", accel: "030", fast: "8", cpu: "max" }, kick: rom.id, monaros: info.version };
+      await DB.put(hd);
+    } else if (hd.kick !== rom.id) { hd.kick = rom.id; await DB.put(hd); }
+  } catch (e) { toast("Mon AROS : " + (e.message || e), true); return; }
+  finally { monArosBusy = false; if (btn) btn.textContent = label; }
+  toast("Mon AROS démarre : AROS " + info.version + ", A1200 avec 68030 et 8 Mo de Fast (profil du disque).");
+  launchWith(hd);
+}
+(async () => {
+  const foot = $("#lOpen") && $("#lOpen").parentNode; if (!foot) return;
+  const b = document.createElement("button");
+  b.className = "gad"; b.id = "lMonAros"; b.textContent = "Mon AROS";
+  b.title = "AROS libre personnalisé : un Amiga 1200 complet sur disque dur, prêt à démarrer";
+  b.onclick = monArosStart;
+  b.hidden = true;
+  foot.insertBefore(b, $("#lOpen"));
+  const info = await monArosInfo();
+  if (info) { b.hidden = false; b.title += " (AROS " + info.version + ", " + info.mo + " Mo à télécharger la première fois)"; }
+})();
 
 
 /* =========================================================
